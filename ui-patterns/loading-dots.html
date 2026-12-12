@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="ui-layout" content="target=48; unit=8"><!-- 見本の寸法：教師・マウスとタッチ併用・CZ1104 を仮定して導出した例（規則の値ではない。導出の手順は - の skills/ui-layout/SKILL.md「寸法の導出」） -->
+<meta name="ui-layout" content="target=48; unit=8; reader=teacher"><!-- 見本の寸法：教師・マウスとタッチ併用・CZ1104 を仮定して導出した例（規則の値ではない。導出の手順は - の skills/ui-layout/SKILL.md「寸法の導出」） -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>待ちの表示</title>
 <style>
@@ -27,7 +27,7 @@ pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow-x:auto;font-size:
 <main>
 <h1>待ちの表示</h1>
 <p class="sub">終わるまで待つ表示は、点を 0→1→2→3個と増やしてくり返す。止まった「…」は書かない。</p>
-<section><h2>児童の画面（大きめ・ひらがな）</h2><div class="big">よみこみ中<span class="ldots" aria-hidden="true"></span></div></section>
+<section data-reader="child"><h2>児童の画面（大きめ・ひらがな）</h2><div class="big">よみこみ中<span class="ldots" aria-hidden="true"></span></div></section>
 <section><h2>先生の画面</h2><div>読み込み中<span class="ldots" aria-hidden="true"></span>　保存中<span class="ldots" aria-hidden="true"></span>　送信中<span class="ldots" aria-hidden="true"></span></div></section>
 <section><h2>ボタンの中（幅が動かない）</h2><button disabled>処理中<span class="ldots" aria-hidden="true"></span></button></section>
 <section><h2>書き方</h2>

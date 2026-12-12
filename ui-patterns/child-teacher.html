@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="ui-layout" content="target=48; unit=8; reader=teacher"><!-- 見本の寸法：教師・マウスとタッチ併用・CZ1104 を仮定して導出した例。児童の部分（data-reader="child"）は児童・指・CZ1104 を仮定して 72px にした例（規則の値ではない。導出の手順は - の skills/ui-layout/SKILL.md「寸法の導出」） -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>児童の画面と教師の画面（見本）</title>
+<style>
+:root{--ink:#1f2937;--sub:#5b6472;--line:#d5dbe3;--bg:#eef1f4;--pri:#0b5cad;--pri-l:#e6f0fa;--press:#d3e3f6;--dan:#b3261e;--ok:#1d7a46}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","IPAexGothic","IPAGothic",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:24px 16px}
+h1{font-size:20px;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 24px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px}
+.panel h2{font-size:13px;color:var(--sub);margin:0 0 12px;font-weight:400}
+button{font:inherit;cursor:pointer;color:inherit;transition:transform .1s,background-color .1s}
+button:active{transform:scale(.97);background:var(--press)}
+
+/* 児童の画面：要素を少なく、間を広く、大きく */
+.kid .ttl{font-size:24px;font-weight:700;margin:0 0 24px}
+.kid .res{font-size:28px;font-weight:700;margin:0 0 8px}
+.kid .res .ok{color:var(--ok)}
+.kid .sub{font-size:20px;color:var(--sub);margin:0 0 32px}
+.kid .acts{display:grid;grid-template-columns:repeat(2,192px);gap:24px}
+.kid .acts button{height:72px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px;font-weight:700}
+.kid .acts button.main{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* 教師の画面：判断に要る物を1画面に並べる */
+.tch .bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.tch .bar b{font-size:16px}
+.tch .save{font-size:13px;color:var(--sub)}
+.tch table{border-collapse:collapse;width:100%;font-size:14px}
+.tch th,.tch td{border-top:1px solid var(--line);padding:4px 8px;text-align:left;height:40px}
+.tch th{color:var(--sub);font-weight:400}
+.tch td.n{text-align:right}
+.tch .acts{display:grid;grid-template-columns:repeat(3,128px);gap:8px;justify-content:end;margin:12px 0 0}
+.tch .acts button{height:48px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.tch .acts button.main{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+
+.words{border-collapse:collapse;background:#fff;width:100%;font-size:14px;margin:0 0 24px}
+.words th,.words td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.words th{background:#f6f8fa;white-space:nowrap}
+.words td.k{font-size:16px}
+.note{font-size:13px;color:var(--sub);margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>児童の画面と教師の画面</h1>
+<p class="lead">同じ「練習の記録」を、読み手ごとに作り分けた例。中間の画面は作らない。正本は - の <code>principles/child-teacher-split.md</code>。教師の画面（<code>reader=teacher</code>）の児童向けの語は check-layout の V で不合格になる。</p>
+
+<div class="pair">
+<section class="panel">
+<h2>児童の画面（reader=child・3年生を仮定）</h2>
+<div class="kid" data-reader="child">
+  <p class="ttl">きょうの れんしゅう</p>
+  <p class="res"><span class="ok">○</span> 18もん せいかい</p>
+  <p class="sub">22もん ちょうせん しました</p>
+  <div class="acts">
+    <button>もう一回</button>
+    <button class="main">おわる</button>
+  </div>
+</div>
+</section>
+
+<section class="panel">
+<h2>教師の画面（reader=teacher）</h2>
+<div class="tch">
+  <div class="bar"><b>練習の記録　3年2組　12月12日</b><span class="save">保存済み 10:42</span></div>
+  <table>
+    <tr><th>番号</th><th>氏名</th><th>正答</th><th>挑戦</th><th>正答率</th></tr>
+    <tr><td>1</td><td>児童A</td><td class="n">18</td><td class="n">22</td><td class="n">82%</td></tr>
+    <tr><td>2</td><td>児童B</td><td class="n">20</td><td class="n">21</td><td class="n">95%</td></tr>
+    <tr><td>3</td><td>児童C</td><td class="n">9</td><td class="n">15</td><td class="n">60%</td></tr>
+  </table>
+  <div class="acts">
+    <button>印刷</button>
+    <button>CSVに出力</button>
+    <button class="main">保存</button>
+  </div>
+</div>
+</section>
+</div>
+
+<p class="note">児童の画面は、要素を少なくし、文字を大きくするより先に間を広く取る（児童の混み合いの範囲は成人の2.5〜3倍）。教師の画面は、判断に要る物（全員の値）を1画面に並べ、語は校務の語にする。</p>
+
+<table class="words">
+<tr><th>場面</th><th>児童の画面</th><th>教師の画面</th></tr>
+<tr><td>押すと保存</td><td class="k" data-reader="child">ボタン「おわる」→「きろく しました」</td><td class="k">ボタン「保存」→「保存済み 10:42」</td></tr>
+<tr><td>待ち</td><td class="k" data-reader="child">よみこみ中</td><td class="k">読み込み中</td></tr>
+<tr><td>失敗</td><td class="k" data-reader="child">うまく いきませんでした。せんせいに しらせてね</td><td class="k">保存できませんでした（通信）。もう一度押してください</td></tr>
+<tr><td>空のとき</td><td class="k" data-reader="child">まだ ありません</td><td class="k">記録はまだありません</td></tr>
+<tr><td>正誤・結果</td><td class="k" data-reader="child">○ せいかい／× こたえは 56</td><td class="k">正答率 82%（18／22）</td></tr>
+<tr><td>次へ進む</td><td class="k" data-reader="child">つぎの もんだいへ すすもう</td><td class="k">ボタン「次の問題」（促しの文は付けない）</td></tr>
+<tr><td>回復不能な操作</td><td class="k" data-reader="child">児童の画面に置かない</td><td class="k">「3年2組の記録をすべて削除します。元に戻せません。」画面の最後に注意色の枠</td></tr>
+</table>
+</main>
+<script>document.documentElement.lang = 'ja';</script>
+</body>
+</html>
