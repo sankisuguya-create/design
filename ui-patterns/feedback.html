@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="ui-layout" content="target=48; unit=8; reader=teacher"><!-- 見本の寸法：教師・マウスとタッチ併用・CZ1104 を仮定して導出した例。児童の部分（data-reader="child"）は児童・指・CZ1104 を仮定して大きめ（72px）にした例（規則の値ではない。導出の手順は - の skills/ui-layout/SKILL.md「寸法の導出」） -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>結果の返し方（見本）</title>
+<style>
+:root{--ink:#1f2937;--sub:#5b6472;--line:#d5dbe3;--bg:#eef1f4;--card:#fff;--pri:#0b5cad;--pri-l:#e6f0fa;--press:#d3e3f6;--dan:#b3261e;--ok:#1d7a46;--hit:#fff3b0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","IPAexGothic","IPAGothic",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:24px 16px}
+h1{font-size:20px;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 16px}
+.kinds{border-collapse:collapse;background:#fff;margin:0 0 24px;font-size:14px}
+.kinds th,.kinds td{border:1px solid var(--line);padding:4px 12px;text-align:left;vertical-align:top}
+.kinds th{background:#f6f8fa;white-space:nowrap}
+.kinds td:first-child{white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card .how{font-size:13px;color:var(--sub);margin:0 0 12px}
+.avoid{font-size:13px;color:var(--sub);margin:12px 0 0;padding:8px 12px;background:#f6f8fa;border-radius:6px}
+.avoid b{color:var(--dan)}
+
+/* 受付：押した部品全体の塗りと沈み（0.1秒） */
+button{font:inherit;cursor:pointer;color:inherit;transition:transform .1s,background-color .1s}
+button:active,button.is-pressed{transform:scale(.97);background:var(--press)}
+button[aria-disabled=true]{opacity:.35;cursor:default}
+button[aria-disabled=true]:active{transform:none;background:#fff}
+/* 結果：対象をその場で一度だけ示す */
+@keyframes hit{from{background:var(--hit)}to{background:transparent}}
+.is-changed{animation:hit .5s ease-out 1}
+
+/* 児童の画面：上で読み、下で押す */
+.kid .prev{height:32px;font-size:18px;white-space:nowrap;color:var(--sub);display:flex;align-items:center;gap:8px}
+.kid .prev .ok{color:var(--ok);font-weight:700}.kid .prev .ng{color:var(--dan);font-weight:700}
+.kid .prob{height:72px;font-size:36px;font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line);margin:0 0 16px}
+.kid .slot{min-width:72px;border-bottom:4px solid var(--pri);text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,88px);grid-auto-rows:72px;gap:12px}
+.pad button{border:1px solid var(--line);border-radius:12px;background:#fff;font-size:28px;font-weight:700}
+.pad button.ans{background:var(--pri);color:#fff;border-color:var(--pri);font-size:18px;padding:0}
+.pad button.ans:active,.pad button.ans.is-pressed{background:#084a8c}
+.pad button.del{font-size:20px}
+
+/* 教師の画面：出欠 */
+.tbar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:0 0 8px}
+.save{font-size:13px;color:var(--sub)}
+.save.err{color:var(--dan);font-weight:700}
+table.att{border-collapse:collapse;width:100%}
+table.att td{border-top:1px solid var(--line);padding:4px 8px;height:56px}
+table.att td.no{width:48px;color:var(--sub)}
+table.att td.nm{white-space:nowrap}
+table.att .st{width:120px;height:48px;border:1px solid var(--line);border-radius:6px;background:#fff}
+table.att .st[data-v="欠席"]{color:var(--dan);border-color:var(--dan);font-weight:700}
+table.att .st[data-v="遅刻"]{color:#8a5a00;border-color:#8a5a00;font-weight:700}
+table.att .msg{font-size:13px;color:var(--dan)}
+.sw{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:var(--sub)}
+.sw button{width:96px;height:48px;border:1px solid var(--line);border-radius:24px;background:#fff}
+.sw button[aria-checked=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* 位置を動かさない */
+.pager{display:grid;grid-template-columns:120px 1fr 120px;align-items:center;gap:8px}
+.pager button{height:48px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pager .pos{text-align:center;font-weight:700}
+
+/* 遠い対象へ届ける */
+.memo{display:grid;grid-template-columns:1fr 144px;gap:16px;align-items:start}
+.memo ol{margin:0;padding:0 0 0 24px;min-height:96px}
+.memo li{padding:4px 8px;border-radius:4px}
+.memo button{height:48px;border:1px solid var(--pri);border-radius:6px;background:#fff;color:var(--pri);font-weight:700}
+
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important;animation-duration:0s!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>結果の返し方（受付・結果・状態）</h1>
+<p class="lead">予測できる結果を、予測される時刻・位置・方向に返す。理念の正本は - の <code>principles/operation-feel.md</code>、実装の決まりは <code>skills/ui-layout/SKILL.md</code>「結果の返し方と動き」。</p>
+
+<table class="kinds">
+<tr><th>種類</th><th>答える問い</th><th>見られる時刻</th><th>置き場</th></tr>
+<tr><td>受付</td><td>押せたか</td><td>触れている間〜離した直後（部品の一部は手で隠れる）</td><td>押した部品そのもの。部品全体の塗りと沈みを0.1秒以内に変える</td></tr>
+<tr><td>結果</td><td>何が起きたか</td><td>離した後、視線が次へ移る先</td><td>変わる物（対象）そのもの。対象は部品から1〜2注視の内、視線の順路の次に置く</td></tr>
+<tr><td>状態</td><td>今どうなっているか</td><td>あとで見返す時、中断から戻った時</td><td>対象のいつもの位置に残す。消える通知にしない</td></tr>
+</table>
+
+<div class="grid">
+
+<section class="card">
+<h2>1. 上で読み、下で押す（児童の画面の例）</h2>
+<p class="how">問題と結果は上、数字の盤は下。手は触れた点の下側を隠すので、入力中の答えは盤の上に出す。正誤は次に見る問題のすぐ上に「前の問題」として残し、次の問題はすぐ出す（演出で入力を止めない）。</p>
+<div class="kid" data-reader="child">
+  <div class="prev" id="prev" aria-live="polite"></div>
+  <div class="prob"><span id="q">7 × 8 =</span><span class="slot" id="ans"></span></div>
+  <div class="pad" id="pad">
+    <button>7</button><button>8</button><button>9</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>1</button><button>2</button><button>3</button>
+    <button class="del">けす</button><button>0</button><button class="ans">こたえる</button>
+  </div>
+</div>
+<p class="avoid"><b>避ける形：</b>正誤を数字の盤の上に重ねて出す（指で隠れ、離した直後に視線は問題へ移っている）。正誤の演出が終わるまで盤を押せなくする。</p>
+</section>
+
+<section class="card">
+<h2>2. 受付・結果・状態を同じ場所に（教師の画面の例）</h2>
+<p class="how">状態の欄を押すと、その場で 出席→欠席→遅刻 と順送りになる（先に描く）。保存の状態は表の右上の決まった場所に残す。通信に失敗したら、押した欄を同じ場所で元に戻し、その行に理由を出す。</p>
+<div class="tbar"><b>3年2組　12月12日</b><span class="save" id="save">保存済み</span></div>
+<table class="att" id="att">
+<tr><td class="no">1</td><td class="nm">児童A</td><td><button class="st" data-v="出席">出席</button></td><td class="msg"></td></tr>
+<tr><td class="no">2</td><td class="nm">児童B</td><td><button class="st" data-v="出席">出席</button></td><td class="msg"></td></tr>
+<tr><td class="no">3</td><td class="nm">児童C</td><td><button class="st" data-v="出席">出席</button></td><td class="msg"></td></tr>
+<tr><td class="no">4</td><td class="nm">児童D</td><td><button class="st" data-v="出席">出席</button></td><td class="msg"></td></tr>
+</table>
+<div class="sw"><button role="switch" aria-checked="false" id="fail">失敗を試す</button>通信の失敗を試す（見本の操作）</div>
+<p class="avoid"><b>避ける形：</b>保存の結果を画面の端に出て消える通知だけで知らせる（予測されない場所に出て、見る前に消え、あとに状態が残らない）。返るまで欄の表示を変えない。</p>
+</section>
+
+<section class="card">
+<h2>3. 位置を動かさない</h2>
+<p class="how">使えない時も枠を残し、押せない見た目にする。1件目で「前へ」を消すと「次へ」が左へずれ、毎回探すことになる（場所の記憶が育たない）。</p>
+<div class="pager">
+  <button id="prevBtn" aria-disabled="true">前へ</button>
+  <span class="pos" id="pos">1 / 3 件目</span>
+  <button id="nextBtn">次へ</button>
+</div>
+<p class="avoid"><b>避ける形：</b>使えない部品を消して詰める。画面の幅で並びを組み替える（教師は2台の端末で同じ画面を使う）。操作のたびに一覧を自動で並べ替える。</p>
+</section>
+
+<section class="card">
+<h2>4. 遠い対象へ結果を届ける</h2>
+<p class="how">部品と対象が1注視（約70px）より離れている時だけ、部品から対象へ向かう短い動き（250ms、transform）で因果をつなぐ。まず配置で近づけられないかを考える。新しい項目は一覧の並びの規則が予測させる場所（末尾）に入れ、一度だけ示す。</p>
+<div class="memo">
+  <ol id="memos"><li>メモ 1</li></ol>
+  <button id="addMemo">メモを追加</button>
+</div>
+<p class="avoid"><b>避ける形：</b>一覧の先頭に入れる（末尾に足す一覧で予測が外れる）。追加の結果を一覧の外に知らせるだけにする。</p>
+</section>
+
+</div>
+</main>
+<script>
+document.documentElement.lang = 'ja';
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flash = (el) => { el.classList.remove('is-changed'); void el.offsetWidth; el.classList.add('is-changed'); };
+
+/* 1. 児童：数字の盤 */
+const Q = [[7, 8], [6, 9], [4, 7], [8, 8], [9, 3]];
+let qi = 0, typed = '';
+const ans = document.getElementById('ans'), q = document.getElementById('q'), prev = document.getElementById('prev');
+document.getElementById('pad').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('del')) typed = typed.slice(0, -1);
+  else if (b.classList.contains('ans')) {
+    if (!typed) return;
+    const [a, c] = Q[qi], ok = +typed === a * c;
+    prev.innerHTML = `<span>まえの もんだい　${a}×${c}＝${typed}</span>` + (ok ? '<span class="ok">○ せいかい</span>' : `<span class="ng">× こたえは ${a * c}</span>`);
+    flash(prev);
+    qi = (qi + 1) % Q.length; typed = '';
+    q.textContent = `${Q[qi][0]} × ${Q[qi][1]} =`;
+  } else if (typed.length < 3) typed += b.textContent;
+  ans.textContent = typed;
+});
+
+/* 2. 教師：出欠（先に描き、同じ場所で戻す） */
+const ORDER = ['出席', '欠席', '遅刻'];
+const save = document.getElementById('save'), fail = document.getElementById('fail');
+let pending = 0;
+fail.addEventListener('click', () => fail.setAttribute('aria-checked', fail.getAttribute('aria-checked') === 'true' ? 'false' : 'true'));
+document.getElementById('att').addEventListener('click', (e) => {
+  const b = e.target.closest('.st'); if (!b) return;
+  const before = b.dataset.v, after = ORDER[(ORDER.indexOf(before) + 1) % ORDER.length];
+  const msg = b.closest('tr').querySelector('.msg');
+  b.dataset.v = after; b.textContent = after; msg.textContent = '';
+  pending++; save.className = 'save'; save.innerHTML = '保存中<span class="ldots" aria-hidden="true"></span>';
+  const willFail = fail.getAttribute('aria-checked') === 'true';
+  setTimeout(() => {
+    pending--;
+    if (willFail) {
+      b.dataset.v = before; b.textContent = before; flash(b);
+      msg.textContent = '保存できませんでした（通信）。もう一度押してください';
+      save.className = 'save err'; save.textContent = '保存できていない変更があります';
+    } else if (!pending) {
+      const t = new Date();
+      save.className = 'save'; save.textContent = `保存済み ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
+    }
+  }, 700);
+});
+
+/* 3. 位置を動かさない */
+let pos = 1;
+const pb = document.getElementById('prevBtn'), nb = document.getElementById('nextBtn'), pe = document.getElementById('pos');
+const paint = () => { pe.textContent = `${pos} / 3 件目`; pb.setAttribute('aria-disabled', pos === 1); nb.setAttribute('aria-disabled', pos === 3); };
+pb.addEventListener('click', () => { if (pos > 1) { pos--; paint(); } });
+nb.addEventListener('click', () => { if (pos < 3) { pos++; paint(); } });
+
+/* 4. 遠い対象へ届ける（FLIP：位置の差を transform で縮める） */
+const list = document.getElementById('memos'), add = document.getElementById('addMemo');
+add.addEventListener('click', () => {
+  const li = document.createElement('li');
+  li.textContent = `メモ ${list.children.length + 1}`;
+  list.appendChild(li);
+  const a = add.getBoundingClientRect(), b = li.getBoundingClientRect();
+  li.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(.6)`, opacity: .4 }, { transform: 'none', opacity: 1 }],
+    { duration: reduced() ? 0 : 250, easing: 'cubic-bezier(.2,0,0,1)' });
+  flash(li);
+});
+</script>
+<style>
+/* 待ちの表示（正本は - の skills/ui-layout/SKILL.md「待ちの表示」） */
+.ldots{display:inline-block;width:1.6em;text-align:left}
+.ldots::after{content:'';animation:ldots 1.2s steps(1,end) infinite}
+@keyframes ldots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (prefers-reduced-motion:reduce){.ldots::after{animation:none;content:'...'}}
+</style>
+</body>
+</html>
