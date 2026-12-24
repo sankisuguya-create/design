@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>UIの名前の見本帳</title>
-<meta name="claude:search" content="画面の部品・場所・余白・動きの名前を、実際に触って確かめる見本帳。「下から出る」「開け閉め」のような見た目の言葉からも引ける。名前ごとに形ちがいの亜種を並べて見比べられる。項目ごとに、AIや作り手への頼み方の文を写せる。UI用語集、UIコンポーネントの一覧、デザイン用語の辞典。">
+<meta name="claude:search" content="画面の部品・場所・余白・動きの名前を、実際に触って確かめる見本帳。「下から出る」「開け閉め」のような見た目の言葉からも引ける。名前ごとに形ちがいの亜種を並べて見比べられる。波線・ギザギザの輪郭、グラデーションなどの色、動きの効果を、どの部品にも掛けて試せる。項目ごとに、AIや作り手への頼み方の文を写せる。UI用語集、UIコンポーネントの一覧、デザイン用語の辞典。">
 <!-- 寸法：読み手と操作者は教師。iPhone（指）とPC（マウス）の両方で使うので、指の下限 44px を基準にする。余白の単位は本文16pxの半分 -->
 <meta name="ui-layout" content="target=44; unit=8; reader=teacher">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,7 +29,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.15}
 .find input{height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:var(--scr);width:100%}
 .find input::placeholder{color:var(--sub);opacity:1}
 .find button{height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--scr);font-size:14px;padding:0}
-.tabs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.tabs{display:grid;grid-template-columns:repeat(13,1fr);gap:4px}
 .tabs button{height:44px;padding:0;border:0;border-radius:8px;background:transparent;font-size:15px}
 .tabs [aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
 main.in{padding-top:24px;padding-bottom:64px;min-height:80vh}
@@ -224,6 +224,21 @@ input[type=range].vt{writing-mode:vertical-lr;direction:rtl;width:44px;height:13
 .slide.fr.off .mv{transform:translateX(96px)}.slide.fb2.off .mv{transform:translateY(48px)}.slide.ft.off .mv{transform:translateY(-48px)}
 .psh{width:96px;overflow:hidden;margin:auto}.psh>div{display:flex;width:192px;transition:transform .3s}.psh .mv{margin:0 16px;flex:none}.psh.off>div{transform:translateX(-96px)}
 .crn .mv{transform-origin:left top}.bnc .mv{transition-timing-function:cubic-bezier(.3,1.8,.6,1)}.flp.off .mv{transform:scaleX(0);opacity:1}
+/* 仕上げ（輪郭・色・効果） */
+.fin{display:grid;grid-template-columns:repeat(3,minmax(0,200px)) 120px;gap:8px;align-items:end;margin-bottom:24px}
+.fin.four{grid-template-columns:repeat(4,minmax(0,200px)) 120px}
+.fin label{display:grid;gap:4px;font-size:14px;font-weight:700}.fin select{font-weight:400;padding:0 8px;font-size:15px}
+.fin .b{width:auto}.fin p{grid-column:1/-1;font-size:14px;color:var(--sub)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:24px;margin-bottom:40px}
+.fh{font-size:20px;line-height:1.3;margin:0 0 12px}
+.d{position:relative}.fv .d{min-height:144px;justify-items:center;padding:16px 12px}
+.fv .d>*{max-width:100%}.fv .vt2.play2{grid-template-columns:1fr 72px 72px}
+.fv .fcard{width:200px}.fv .fbar{width:200px}
+.fz:focus-visible{clip-path:none!important}
+.cz small,.cz b{color:inherit}
+.fx{position:absolute;pointer-events:none;z-index:9;overflow:visible}
+.pat{background:repeating-linear-gradient(45deg,#ffd9a0 0 16px,#bfe3ff 16px 32px)!important}
+.vs .vg .v,.fg .v{grid-row:span 2;grid-template-rows:subgrid}
 /* 画面の場所 */
 .place{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
 .sayb{min-height:148px;display:grid;gap:8px;align-content:start;margin-bottom:16px}
@@ -262,12 +277,12 @@ input[type=range].vt{writing-mode:vertical-lr;direction:rtl;width:44px;height:13
 .ctl label input{grid-column:1/-1}
 .ctl output{font-weight:700}
 .sayw{margin-top:16px}
-@media(max-width:800px){.tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:14px}.place,.play{grid-template-columns:minmax(0,1fr);gap:16px}body.shape .bar{position:static}.view{top:0;z-index:5;min-height:200px;max-height:46vh;overflow:auto;padding:12px;border-radius:0 0 12px 12px;border-bottom:2px solid var(--ink)}.mb{grid-template-columns:80px 1fr}.mh{gap:4px;padding:8px}.mn{padding:8px 12px;gap:12px}.place .sayb{min-height:176px}html{scroll-padding-top:200px}}
+@media(max-width:800px){.tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:14px}.place,.play{grid-template-columns:minmax(0,1fr);gap:16px}.bar{top:-56px}.fin,.fin.four{grid-template-columns:1fr 1fr}.fin .b{width:100%}body.shape .bar{position:static}.view{top:0;z-index:5;min-height:200px;max-height:46vh;overflow:auto;padding:12px;border-radius:0 0 12px 12px;border-bottom:2px solid var(--ink)}.mb{grid-template-columns:80px 1fr}.mh{gap:4px;padding:8px}.mn{padding:8px 12px;gap:12px}.place .sayb{min-height:176px}html{scroll-padding-top:200px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:0s!important}.sp.go{animation:none}.ldots::after{animation:none;content:'...'}}
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><h1>UIの名前の見本帳</h1><p>触って確かめ、名前を使って頼む。同じ名前の細かい違いは「亜種」で見比べる。頼み方の型は「<b>どこの</b>・<b>何の</b>・<b>どの性質を</b>・<b>どうする</b>」。</p></div></header>
+<header class="top"><div class="in"><h1>UIの名前の見本帳</h1><p>触って確かめ、名前で頼む。細かい違いは「亜種」、線・色・動きは「輪郭・色・効果」で試す。頼み方の型は「<b>どこの</b>・<b>何の</b>・<b>どの性質を</b>・<b>どうする</b>」。</p></div></header>
 <div class="bar"><div class="in">
 <div class="find"><input id="q" type="search" aria-label="名前か見た目の言葉で探す" placeholder="例：下から出る、開け閉め" autocomplete="off"><button id="clr">消す</button></div>
 <div class="tabs" role="tablist" aria-label="分類"></div>
@@ -285,7 +300,10 @@ const G=[['place','場所','画面の場所の名前','画面の中を押すと�
 ['move','移動','移動と現在地の部品','どこにいるか、次にどこへ行けるかを示す。'],
 ['lay','並べ方','並べ方の名前','同じ中身でも、並べ方で見比べやすさが変わる。'],
 ['react','反応','状態・指の動き・動きの名前','押した時の見た目や、動き方を頼む時に使う。'],
-['shape','余白・形','余白・形・文字の性質','つまみを動かすと見本が変わり、頼み方の文も変わる。']];
+['shape','余白・形','余白・形・文字の性質','つまみを動かすと見本が変わり、頼み方の文も変わる。'],
+['edge','輪郭','輪郭の変種','ふつうの四角い線の代わりに使う形。どの部品にも掛けられる。'],
+['color','色','色と模様の変種','グラデーション・模様・質感。文字が読める組み合わせだけを載せた。'],
+['fx','効果','動きの効果','見本か「動かす」を押すと1回動く。実際の画面では0.5秒までが目安。']];
 const P=[['ヘッダー','header','画面のいちばん上の帯。どの画面でも同じ物を置く','ヘッダーの高さを低くして、中身を広く見せてください','上の帯 上部'],
 ['ロゴ','logo','サイトの名前や印。押すと最初の画面に戻る作りが多い','ロゴを押したら最初の画面に戻るようにしてください','サイト名 印'],
 ['検索ボックス','search box','言葉を入れて探す欄','ヘッダーの中央に検索ボックスを置いてください','探す 虫めがね'],
@@ -465,6 +483,7 @@ P13:[['1行型','版や権利の表示だけ',mi(L()+at('inset:auto 0 0;border-r
 Object.assign(VA,{P7:VA.crumb,P9:VA.badge,P10:VA.card,P11:VA.button,P12:VA.fab});
 const V=Object.fromEntries(S.map(s=>[s[0],s[7]]));
 let cat='place',part=0,last='';
+
 const say=t=>`<div class="say"><span>${t}</span><button data-a="copy">コピー</button></div>`;
 const bare=n=>n.replace(/（.*/,'');
 const vs=(id,n)=>`<div class="vg">${(VA[id]||[]).map(v=>`<div class="v"><div class="d">${v[2]}</div><div class="vt2"><span><b class="vn">${v[0]}</b>${v[1]}</span><button data-a="copy" data-t="${bare(n)}を「${v[0]}」（${v[1].replace(/。/g,'、')}）の形にしてください">コピー</button></div></div>`).join('')}</div>`;
@@ -477,7 +496,7 @@ const place=()=>`<div class="place"><div class="mock" aria-hidden="true">
 <div class="mb">${R(5,'ms','<span>3年1組</span><span>3年2組</span><span>4年1組</span>')}<div data-p="6" class="mm">${R(7,'','学級 › 3年1組')}<div class="hd">${R(8,'','今週の記録')}${R(9,'bdg','未提出 3')}</div><div class="mc">${R(10,'','<b>国語</b><br>28人提出')}<div data-p="10"><b>算数</b><br>31人提出</div></div>${R(11,'cta','記録を保存')}</div></div>
 ${R(13,'mf','版 1.0　更新 12月1日')}${R(12,'fb','＋')}</div>
 <div><div class="sayb" aria-live="polite"></div><div class="names">${P.map((p,i)=>`<button data-part="${i}">${p[0]}</button>`).join('')}</div></div></div><section class="vs" id="pv"></section>`;
-const setPart=i=>{part=i;const p=P[i];$('#pv').innerHTML=`<h3>${p[0]}の亜種</h3>${vs('P'+i,p[0])}`;$('.sayb').innerHTML=`<h3>${p[0]}<small style="display:block;font-size:14px;font-weight:400;color:var(--sub)">${p[1]}</small></h3><p>${p[2]}</p>${say(p[3])}`;$$('[data-p]').forEach(e=>e.classList.toggle('sel',e.dataset.p==i));$$('[data-part]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.part==i))};
+const setPart=i=>{part=i;const p=P[i];$('#pv').innerHTML=`<h3>${p[0]}の亜種</h3>${vs('P'+i,p[0])}`;paint($('#pv'));$('.sayb').innerHTML=`<h3>${p[0]}<small style="display:block;font-size:14px;font-weight:400;color:var(--sub)">${p[1]}</small></h3><p>${p[2]}</p>${say(p[3])}`;$$('[data-p]').forEach(e=>e.classList.toggle('sel',e.dataset.p==i));$$('[data-part]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.part==i))};
 const fmt=s=>(Number.isInteger(V[s[0]])?V[s[0]]:+V[s[0]].toFixed(2))+s[8];
 const play=()=>`<div class="play"><div class="view"><div class="pv"><div class="inn"><b>校外学習のお知らせ</b><span class="bt">10月12日に科学館へ行きます。8時20分までに登校してください。水筒と帽子が必要です。</span><span class="pb2">持ち物を見る</span></div></div></div>
 <div class="ctl">${S.map(s=>`<label id="p-${s[0]}"><b>${s[1]}</b><output>${fmt(s)}</output><small>${s[2]}：${s[3]}</small><input type="range" data-s="${s[0]}" min="${s[4]}" max="${s[5]}" step="${s[6]}" value="${V[s[0]]}"></label>`).join('')}
@@ -489,13 +508,116 @@ const ch=S.filter(s=>V[s[0]]!==s[7]);$('.sayw .say span').textContent=ch.length?
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/<[^>]*>/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 /* 名前・別名・見た目の言葉だけで引く（説明文まで見ると無関係な物が混ざる） */
 const CC=new Set([7,9,10,11,12]),vn=id=>(VA[id]||[]).map(v=>v[0]).join(' ');   /* CC：部品の分類と同じ亜種を持つ場所。結果に二重に出さない */
-const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean),ok=t=>{const n=norm(t);return w.every(x=>n.includes(x))};return{c:C.filter(c=>ok(c[2]+' '+c[3]+' '+c[4]+' '+vn(c[0]))),p:P.map((p,i)=>[p,i]).filter(([p,i])=>ok(p[0]+' '+p[1]+' '+p[4]+(CC.has(i)?'':' '+vn('P'+i)))),s:S.filter(s=>ok(s[1]+' '+s[2]+' '+s[9]+' '+vn('s-'+s[0])))}};
+const find=q=>{const w=norm(q).split(/\s+/).filter(Boolean),ok=t=>{const n=norm(t);return w.every(x=>n.includes(x))};return{f:[...E.filter(x=>ok(x[1]+' '+x[3])).map(x=>['e',x]),...K.filter(x=>ok(x[1]+' '+x[3])).map(x=>['c',x]),...X.filter(x=>ok(x[1]+' '+x[4])).map(x=>['x',x])],c:C.filter(c=>ok(c[2]+' '+c[3]+' '+c[4]+' '+vn(c[0]))),p:P.map((p,i)=>[p,i]).filter(([p,i])=>ok(p[0]+' '+p[1]+' '+p[4]+(CC.has(i)?'':' '+vn('P'+i)))),s:S.filter(s=>ok(s[1]+' '+s[2]+' '+s[9]+' '+vn('s-'+s[0])))}};
+/* ===== 仕上げ：輪郭 E・色 K・効果 X。どの見本にも後から掛ける =====
+   輪郭は要素の寸法から道筋を計算し、clip-path で形を切り、線は背景の SVG で重ねる（中の文字と押せる範囲は元のまま） */
+const E=[['wave','波線','輪郭がなめらかに波打つ','波打 なみなみ うねうね'],['zig','ギザギザ','三角の刃が並ぶ','ジグザグ とげ'],['saw','のこぎり','片側だけ切り立った刃','ギザギザ'],['cloud','もこもこ（スカラップ）','半円のふくらみが並ぶ','雲 ふわふわ 花'],['stamp','切手','半円のくぼみが並ぶ','ミシン目 へこみ'],['castle','でこぼこ（凹凸）','四角い山と谷が並ぶ','城 歯車'],['rough','手描き','線が少し揺れ、2本重なる','ラフ フリーハンド えんぴつ'],['brush','筆','線の太さが途中で変わる','太さ 墨 ペン'],['burst','爆発（バースト）','長いとげが外へ出る','ギザギザ 目立つ 衝撃'],['torn','破れ紙','下の端だけ不ぞろいに破れる','ちぎれ ギザギザ'],['blob','ゆがんだ丸（ブロブ）','左右で丸みの違う、水玉のような形','有機的 ぐにゃ'],['squircle','スクワークル','角丸と円の中間。角の丸みが辺へなめらかに続く','超楕円 丸い'],['chamfer','角切り','四隅を斜めに切る','面取り 八角'],['scoop','角くぼみ','四隅を内側へ丸くくぼませる','飾り 賞状 ラベル'],['ticket','チケット','左右の真ん中に半円の切り欠き','切符 券'],['hex','六角','左右の端がとがる','ひし形 とがる'],['skew','平行四辺形','左右の辺を同じ向きに傾ける','斜め 傾き'],['ribbon','リボン','右の端がV字にへこむ','しおり 帯 旗'],['pixel','ドット絵','角が階段になる','ピクセル ゲーム'],['stitch','縫い目','縁の内側に破線を1周通す','ステッチ 布 破線'],['corner','四隅だけ','角の部分だけ線を残す','かぎ括弧 ブラケット'],['shift','ずれ枠','枠線だけを右下へずらす','版ずれ 二重']];
+const wh='#fff',dk='#1a1a1a';
+/* [id, 名前, 違い, 引ける言葉, 背景, 文字色, ほか] 文字は、背景のどの色の上でも4.5以上の濃淡差になる組だけにする */
+const K=[['two','グラデーション（横）','左から右へ色が移る','線形 linear',"linear-gradient(90deg,#0f5ea8,#6a3fb5)",wh],['diag','グラデーション（斜め）','左上から右下へ色が移る','線形',"linear-gradient(135deg,#a8234f,#a84300)",wh],['tone','グラデーション（同じ色の濃淡）','上から下へ、同じ色で濃くなる','縦 単色',"linear-gradient(180deg,#1a6cb8,#0b3f73)",wh],['rain','虹色（多色グラデーション）','3色以上を順につなぐ','レインボー カラフル',"linear-gradient(90deg,#ffb3b3,#ffe08a,#b6ecb0,#a9d8ff,#d9c2ff)",dk],['radial','放射グラデーション','中心から外へ広がる','円形 光 radial',"radial-gradient(circle,#fff6c9,#ffb938)",dk],['conic','円錐グラデーション','中心のまわりを回って色が移る','扇 conic',"conic-gradient(#ffb3b3,#ffe08a,#b6ecb0,#a9d8ff,#d9c2ff,#ffb3b3)",dk],['mesh','メッシュグラデーション','いくつもの色がにじんで混ざる','ぼかし 水彩',"radial-gradient(circle at 15% 20%,#ffc2d6,#ffc2d600 60%),radial-gradient(circle at 85% 15%,#ffe39a,#ffe39a00 60%),radial-gradient(circle at 70% 95%,#a9e6d4,#a9e6d400 65%),#cfe0ff",dk],['aurora','オーロラ','暗い地に、光がにじむ','夜 ぼかし',"radial-gradient(circle at 20% 0%,#17705c,#17705c00 65%),radial-gradient(circle at 85% 100%,#6b3a9c,#6b3a9c00 65%),#101a2e",wh],['bline','グラデーションの枠','中は塗らず、枠だけ色が移る','縁 線',"linear-gradient(var(--scr),var(--scr)) padding-box,linear-gradient(90deg,#d6336c,#b86e00,#0f7a5c) border-box",'var(--ink)',{border:'3px solid transparent',line:['#d6336c','#b86e00','#0f7a5c']}],['btext','グラデーションの文字','文字の中だけ色が移る','テキスト',"linear-gradient(90deg,#0f5ea8,#b0275e) text",'transparent',{border:'0'}],['split','2色分け','境目をぼかさず、2色に切る','バイカラー ツートン',"linear-gradient(105deg,#0f5ea8 50%,#0b3f73 50%)",wh],['band','段階塗り','4段の帯で濃くする','階調 ステップ',"linear-gradient(90deg,#e3f0fc 25%,#c5dff7 25% 50%,#a5ccf0 50% 75%,#86b9e8 75%)",dk],['stripe','ストライプ','斜めのしま','しま模様 斜線',"repeating-linear-gradient(45deg,#ffd84d 0 8px,#fff0b3 8px 16px)",dk],['dots','水玉','点を規則正しく並べる','ドット柄 模様',"radial-gradient(#8fc3f2 25%,#0000 28%) 0 0/12px 12px,#e8f3fd",dk],['grid','方眼','細い線の格子','ノート マス 模様',"linear-gradient(#b5cfe6 1px,#0000 1px) 0 0/12px 12px,linear-gradient(90deg,#b5cfe6 1px,#0000 1px) 0 0/12px 12px,#fff",dk],['check','市松','2色の四角を交互に置く','チェック 模様',"conic-gradient(#ffd0d0 25%,#fff3f3 0 50%,#ffd0d0 0 75%,#fff3f3 0) 0 0/20px 20px",dk],['grain','粒子（ノイズ）','ざらっとした粒を重ねる','紙 質感 テクスチャ',`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 0 0 0 .9 -.3"/></filter><rect width="120" height="120" filter="url(#n)" opacity=".45"/></svg>')}"),linear-gradient(135deg,#ffe0a8,#ffc48a)`,dk],['glass','すりガラス','後ろの模様がぼけて透ける','半透明 グラスモーフィズム',"#ffffffb8",dk,{border:'1px solid #fff',backdropFilter:'blur(6px)',pat:1}],['neu','浮き彫り（ニューモーフィズム）','地と同じ色を、明るい影と暗い影で浮かせる','凹凸 影',"var(--soft)",'var(--ink)',{border:'0',boxShadow:'5px 5px 10px #0004,-5px -5px 10px light-dark(#fff,#ffffff1f)'}],['gloss','つや','上半分に光が映る','光沢 ガラス ボタン',"linear-gradient(#2f79bd,#1f6aae 50%,#0b4a86 50%,#0f5ea8)",wh],['metal','金属','明暗の帯が細かく入れ替わる','メタリック 銀',"linear-gradient(135deg,#f4f4f4,#b4b8bd 30%,#eceef0 50%,#a9adb3 75%,#e6e8ea)",dk],['neon','ネオン','暗い地に、線と文字が光る','発光 光る',"#10151a",'#7dffb0',{border:'2px solid #7dffb0',boxShadow:'0 0 12px #7dffb0',textShadow:'0 0 8px #7dffb0'}],['pastel','パステル','白を多く混ぜた淡い色','淡い やさしい',"#ffd9e4",dk,{border:'1px solid #d98aa3'}],['vivid','ビビッド','混ぜ物のない強い色','原色 鮮やか',"#d10043",wh],['dull','くすみ色','灰色を混ぜた落ち着いた色','ニュアンス グレイッシュ アース',"#5f6f68",wh],['mono','白黒','黒と白だけ','モノクロ モノトーン',"#1a1a1a",wh],['clear','透明','塗らず、線と文字だけ','抜き アウトライン',"transparent",'var(--pri)',{border:'2px solid var(--pri)'}]];
+/* ===== 輪郭の道筋 ===== */
+const rnd=s=>{let x=Math.sin(s*127.1)*43758.5;return x-Math.floor(x)};
+const walk=(w,h,a,r)=>{const W=w-2*a,H=h-2*a;r=Math.max(0,Math.min(r,W/2,H/2));const q=Math.PI*r/2,sg=[[W-2*r,a+r,a,1,0,0],[q,w-a-r,a+r,0,0,-90],[H-2*r,w-a,a+r,0,1,0],[q,w-a-r,h-a-r,0,0,0],[W-2*r,w-a-r,h-a,-1,0,0],[q,a+r,h-a-r,0,0,90],[H-2*r,a,h-a-r,0,-1,0],[q,a+r,a+r,0,0,180]],L=sg.reduce((t,s)=>t+s[0],0);
+return[L,d=>{for(const s of sg){if(d<=s[0]&&s[0]>0){if(s[3]||s[4])return[s[1]+s[3]*d,s[2]+s[4]*d,s[4],-s[3]];const t=(s[5]+90*d/s[0])*Math.PI/180,c=Math.cos(t),n=Math.sin(t);return[s[1]+r*c,s[2]+r*n,c,n]}d-=s[0]}return[a+r,a,0,-1]}]};
+const F1={wave:p=>Math.sin(p*2*Math.PI),zig:p=>1-4*Math.abs(p-.5),saw:p=>2*p-1,cloud:p=>2*Math.sin(p*Math.PI)-1,stamp:p=>{const u=(p-.5)/.32;return Math.abs(u)<1?1-2*Math.sqrt(1-u*u):1},castle:p=>p<.5?1:-1,burst:p=>1-4*Math.abs(p-.5)};
+const LAM={wave:5,zig:3.6,saw:3.6,cloud:5,stamp:4.4,castle:5,burst:2.6};
+const P2=xs=>'M'+xs.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+const ring=(w,h,k,r,seed=1,ins=0)=>{const m=Math.min(w,h);if(k==='rough'||k==='brush'){const a=Math.min(3,Math.max(1.2,m*.05)),[L,at]=walk(w,h,a+ins,r),N=Math.max(24,Math.round(L/6)),c=[2,3,5,8,13].map((n,i)=>[Math.max(1,Math.round(n*L/300)),rnd(seed*9+i)*6.3]);
+return Array.from({length:N},(_,i)=>{const u=i/N,[x,y,nx,ny]=at(u*L),o=a*c.reduce((t,[n,f])=>t+Math.sin(u*n*6.283+f),0)/3.2;return[x+nx*Math.max(-a,Math.min(a,o)),y+ny*Math.max(-a,Math.min(a,o))]})}
+const a=k==='burst'?Math.min(9,m*.11):Math.min(5,Math.max(1.4,m*.07)),[L,at]=walk(w,h,a,Math.max(r,k==='burst'?m*.3:a*3)),n=Math.max(6,Math.round(L/(a*LAM[k]*(k==='burst'?1:1)))),q=16,N=n*q,xs=[];
+for(let i=0;i<N;i++){const p=(i%q)/q,[x,y,nx,ny]=at(i/N*L),j=k==='burst'?.55+.45*rnd(Math.floor(i/q)+seed):1,o=a*F1[k](p)*j;xs.push([x+nx*o,y+ny*o])}return xs};
+const shape=(k,w,h,r,seed)=>{const m=Math.min(w,h),c=Math.min(16,m*.28),t=Math.min(6,Math.max(2,m*.09));
+switch(k){
+case'chamfer':return P2([[c,0],[w-c,0],[w,c],[w,h-c],[w-c,h],[c,h],[0,h-c],[0,c]]);
+case'scoop':return`M${c} 0H${w-c}A${c} ${c} 0 0 0 ${w} ${c}V${h-c}A${c} ${c} 0 0 0 ${w-c} ${h}H${c}A${c} ${c} 0 0 0 0 ${h-c}V${c}A${c} ${c} 0 0 0 ${c} 0Z`;
+case'ticket':{const q=Math.min(10,m*.2);return`M0 0H${w}V${h/2-q}A${q} ${q} 0 0 0 ${w} ${h/2+q}V${h}H0V${h/2+q}A${q} ${q} 0 0 0 0 ${h/2-q}Z`}
+case'hex':{const q=Math.min(20,h/2,w*.14);return P2([[q,0],[w-q,0],[w,h/2],[w-q,h],[q,h],[0,h/2]])}
+case'skew':{const q=Math.min(16,w*.12);return P2([[q,0],[w,0],[w-q,h],[0,h]])}
+case'ribbon':{const q=Math.min(16,w*.14);return P2([[0,0],[w,0],[w-q,h/2],[w,h],[0,h]])}
+case'pixel':{const l=[[3,0],[3,1],[2,1],[2,2],[1,2],[1,3],[0,3]].map(p=>p.map(v=>v*t*.8)),f=(sx,sy,rev)=>{const z=l.map(([x,y])=>[sx?w-x:x,sy?h-y:y]);return rev?z.reverse():z};return P2([...f(0,0,1),...f(1,0,0),...f(1,1,1),...f(0,1,0)])}
+case'torn':{const n=Math.max(8,Math.round(w/7)),z=[[0,0],[w,0]];for(let i=n;i>=0;i--)z.push([w*i/n,h-rnd(i*3.7+w)*Math.min(12,m*.2)]);return P2(z)}
+case'squircle':case'blob':{const z=[];for(let i=0;i<120;i++){const u=i/120*2*Math.PI,cs=Math.cos(u),sn=Math.sin(u),e=k==='squircle'?.4:.55+.25*Math.sin(u*2+.7);z.push([w/2+w/2*Math.sign(cs)*Math.abs(cs)**e,h/2+h/2*Math.sign(sn)*Math.abs(sn)**e])}return P2(z)}
+default:return P2(ring(w,h,k,r,seed))}};
+/* ===== 見本に掛ける ===== */
+const F={e:'',c:'',x:'',t:'btn'};
+const BX='.b:not(.g):not(.bd):not(.w2),.f,.seg,.chip,.tg:not(.tail),.box:not(.pt),.st,.mi,.nb,.at:not([style*="#0009"]),.x,.pop,.fab,.bx,.stt,.num button,.dl>div,.dz,.mv,.pb,.sc,.md,.car,.cir:not(.on2),.logo,.sq2,.drum,.cal,.sw>i,.bd b,.bd2 b,.cs .lb,.bt2 .lb,.pad,.d details,.skf';
+const CL='.b:not(.g),.chip,.tg,.box,.nb,.bx,.fab,.stt,.mv,.pb i,.sw[aria-checked=true]>i,.seg [aria-checked=true],.seg [aria-selected=true],.ut.plt [aria-selected=true],.steps .now i,.sc h4,.lane i,.al i,.cal .e,.logo,.d3,.car>div,.lift,.fl2';
+const PR=['clipPath','backgroundImage','background','border','borderColor','color','boxShadow','textShadow','backdropFilter','outline','outlineOffset','webkitTextFillColor','borderRadius'];
+const svg=(w,h,x)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${x}</svg>`)}")`;
+const Ek=el=>el.closest('.d')?.dataset.e??F.e,Kk=el=>el.closest('.d')?.dataset.c??F.c;
+const coat=(el,seed=1)=>{const k=Ek(el),c=K.find(x=>x[0]===Kk(el)),box=el.matches(BX),col=c&&el.matches(CL);if(!el._o){if(!k&&!c)return;el._o={};PR.forEach(p=>el._o[p]=el.style[p])}PR.forEach(p=>el.style[p]=el._o[p]);if(!k&&!c)return;
+el.classList.toggle('cz',!!col);if(col){el.style.background=c[4];el.style.color=c[5];el.style.borderColor='transparent';if(!c[6]?.border)el.style.backgroundOrigin='border-box';Object.entries(c[6]||{}).forEach(([p,v])=>{if(p in el.style)el.style[p]=v})}
+if(!k||!box)return;const w=el.offsetWidth,h=el.offsetHeight;if(w<8||h<8)return;const cs=getComputedStyle(el),bw=parseFloat(cs.borderTopWidth),r=Math.min(parseFloat(cs.borderTopLeftRadius)||0,Math.min(w,h)/2);
+let lc=cs.borderTopColor;const none=!bw||/, 0\)|transparent/.test(lc),grad=col&&c[6]?.line;if(col&&!grad&&none)lc=c[5]===dk?dk:'';else if(none)lc='';
+const def=grad?`<defs><linearGradient id="g">${grad.map((x,i)=>`<stop offset="${i/2}" stop-color="${x}"/>`).join('')}</linearGradient></defs>`:'',st=grad?'url(#g)':lc,W=Math.max(1.5,Math.min(bw,3))*2;el.classList.add('fz');
+let line='';
+if(k==='stitch'){const i=Math.min(6,h*.12);line=`<rect x="${i}" y="${i}" width="${w-2*i}" height="${h-2*i}" rx="${Math.max(0,r-i)}" fill="none" stroke="${grad?st:cs.color}" stroke-width="2" stroke-dasharray="6 5"/>`}
+else if(k==='corner'){const q=Math.min(16,h*.3),i=1.5;line=`<path d="M${i} ${q}V${i}H${q}M${w-q} ${i}H${w-i}V${q}M${w-i} ${h-q}V${h-i}H${w-q}M${q} ${h-i}H${i}V${h-q}" fill="none" stroke="${grad?st:getComputedStyle(document.body).color}" stroke-width="3"/>`;el.style.borderColor='transparent'}
+else if(k==='shift'){el.style.borderColor='transparent';el.style.outline=`2px solid ${lc||cs.color}`;el.style.outlineOffset='0';el.style.outline='';el.style.boxShadow=`5px 5px 0 -2px var(--soft),5px 5px 0 0 ${lc&&lc!==cs.backgroundColor?lc:'var(--ink)'}`;return}
+else{const p=shape(k,w,h,r,seed);el.style.clipPath=`path('${p}')`;el.style.borderRadius='0';el.style.borderColor='transparent';if(k==='brush')line=st?`<path fill-rule="evenodd" fill="${st}" d="${p}${P2(ring(w,h,'rough',r,seed+3,3))}"/>`:'';else if(st)line=`<path d="${p}" fill="none" stroke="${st}" stroke-width="${W}"/>`+(k==='rough'?`<path d="${P2(ring(w,h,'rough',r,seed+5,2))}" fill="none" stroke="${st}" stroke-width="1"/>`:'')}
+if(!line)return;const b=getComputedStyle(el),im=b.backgroundImage;const n=im==='none'?0:1;
+el.style.backgroundImage=svg(w,h,def+line)+(n?','+im:'');const keep=(p,f)=>el.style[p]=f+(n?','+b[p]:'');const q={backgroundSize:b.backgroundSize,backgroundOrigin:b.backgroundOrigin,backgroundClip:b.backgroundClip,backgroundRepeat:b.backgroundRepeat,backgroundPosition:b.backgroundPosition};
+el.style.backgroundSize='100% 100%'+(n?','+q.backgroundSize:'');el.style.backgroundOrigin='border-box'+(n?','+q.backgroundOrigin:'');el.style.backgroundClip='border-box'+(n?','+q.backgroundClip:'');el.style.backgroundRepeat='no-repeat'+(n?','+q.backgroundRepeat:'');el.style.backgroundPosition='0 0'+(n?','+q.backgroundPosition:'')};
+const RO=new ResizeObserver(xs=>xs.forEach(x=>coat(x.target)));
+const paint=root=>{const on=F.e||F.c;$$('.d',root||$('#m')).forEach(d=>{const own='e'in d.dataset||'c'in d.dataset;if(!own&&!on&&!d._p)return;d._p=1;d.classList.toggle('pat',(d.dataset.c??F.c)==='glass');$$(BX+','+CL,d).forEach(el=>{coat(el);RO.observe(el)})})};
+/* ===== 効果。見本を押した時だけ1回動く（飾りの動きを画面に流し続けない）。長い動きは名前を見せるための物で、実際の画面は0.5秒までにする ===== */
+const an=(el,kf,ms,o={})=>el.animate(kf,{duration:ms,easing:'ease-out',...o});
+const lay=(el,clip)=>{const d=el.closest('.d'),a=el.getBoundingClientRect(),b=d.getBoundingClientRect(),s=document.createElement('span');s.className='fx';s.setAttribute('aria-hidden','true');s.style.cssText=`left:${a.left-b.left}px;top:${a.top-b.top}px;width:${a.width}px;height:${a.height}px;border-radius:${getComputedStyle(el).borderRadius}`;if(clip){s.style.overflow='hidden';s.style.clipPath=el.style.clipPath}d.append(s);return s};
+const bit=(s,css)=>{const i=document.createElement('i');i.style.cssText='position:absolute;'+css;s.append(i);return i};
+const T3=(...x)=>x.map(t=>({transform:t}));
+const X=[
+['pop','ポップ','出る時','小さい所から少し行き過ぎて止まる','弾む 拡大',.3,e=>an(e,[{transform:'scale(.3)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.7},{transform:'none'}],300)],
+['drop','落ちて弾む','出る時','上から落ち、2回はねて止まる','バウンド ボール',.7,e=>an(e,[{transform:'translateY(-70px)',opacity:0,easing:'ease-in'},{transform:'none',opacity:1,offset:.4},{transform:'translateY(-18px)',offset:.6},{transform:'none',offset:.78},{transform:'translateY(-6px)',offset:.9},{transform:'none'}],700)],
+['blur','ぼかし','出る時','ぼやけた所からはっきりする','ピント ブラー',.4,e=>an(e,[{filter:'blur(12px)',opacity:0},{filter:'none',opacity:1}],400)],
+['wipe','ワイプ','出る時','左から幕を引くように見えてくる','めくる 拭く',.4,e=>an(e,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],400)],
+['iris','丸く開く（アイリス）','出る時','真ん中の丸が広がって見えてくる','円形 リビール',.4,e=>an(e,[{clipPath:'circle(0)'},{clipPath:'circle(75%)'}],400)],
+['flipin','めくれて出る','出る時','板が起き上がるように回って出る','フリップ 回転 立体',.4,e=>an(e,[{transform:'perspective(400px) rotateX(-90deg)',opacity:0},{transform:'perspective(400px)',opacity:1}],400)],
+['type','1文字ずつ（タイプライター）','出る時','文字が打たれるように順に出る','タイピング 文字送り',.8,e=>{const s=lay(e),w=document.createTreeWalker(e,4),n=[];while(w.nextNode())if(w.currentNode.data.trim())n.push(w.currentNode);s.remove();const t=n.map(x=>x.data),all=t.join('').length;if(!all||e._t)return;e._t=1;const h=e.style.height,ww=e.style.width;e.style.height=e.offsetHeight+'px';e.style.width=e.offsetWidth+'px';let i=0;const go=()=>{let k=i++;n.forEach((x,j)=>{x.data=t[j].slice(0,Math.max(0,k));k-=t[j].length});if(i<=all+0)setTimeout(go,Math.min(80,800/all));else{n.forEach((x,j)=>x.data=t[j]);e.style.height=h;e.style.width=ww;e._t=0}};go()}],
+['ripple','波紋（リップル）','押した時','押した所から丸が広がって消える','水 マテリアル',.45,(e,p)=>{const s=lay(e,1),r=e.getBoundingClientRect(),x=p?p.clientX-r.left:r.width/2,y=p?p.clientY-r.top:r.height/2,m=Math.max(r.width,r.height)*2.2;an(bit(s,`left:${x-m/2}px;top:${y-m/2}px;width:${m}px;height:${m}px;border-radius:50%;background:currentColor;color:${getComputedStyle(e).color}`),[{transform:'scale(0)',opacity:.5},{transform:'scale(1)',opacity:0}],450).onfinish=()=>s.remove()}],
+['jelly','ゼリー','押した時','縦横に伸び縮みして戻る','ぷるぷる ぷにぷに 弾力',.5,e=>an(e,T3('none','scale(1.18,.82)','scale(.88,1.12)','scale(1.07,.94)','scale(.98,1.02)','none'),500)],
+['sink','沈む','押した時','奥へ引っ込んで戻る','へこむ 押し込む',.2,e=>an(e,T3('none','translateY(4px) scale(.94)','none'),200)],
+['confetti','紙吹雪','押した時','色紙が飛び散って落ちる','お祝い パーティー クラッカー',.9,e=>{const s=lay(e),w=e.offsetWidth/2,h=e.offsetHeight/2;let l;for(let i=0;i<26;i++){const a=rnd(i+1)*6.28,d=40+rnd(i+50)*60,c=['#0f5ea8','#d6336c','#e0a100','#0f7a5c'][i%4];l=an(bit(s,`left:${w}px;top:${h}px;width:8px;height:${i%2?8:12}px;background:${c}`),[{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d*.7-24}px) rotate(${rnd(i)*500}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*d*1.4}px,${Math.sin(a)*d*.7+44}px) rotate(${rnd(i)*900}deg)`,opacity:0}],900)}l.onfinish=()=>s.remove()}],
+['spark','はじける線','押した時','まわりに短い線が飛び出す','集中線 キラッ',.4,e=>{const s=lay(e),w=e.offsetWidth/2,h=e.offsetHeight/2;let l;for(let i=0;i<12;i++){const a=i*30,q=a*Math.PI/180,x=Math.cos(q)*(w+6),y=Math.sin(q)*(h+6);l=an(bit(s,`left:${w-7}px;top:${h-1.5}px;width:14px;height:3px;border-radius:2px;background:var(--dan)`),[{transform:`translate(${x*.85}px,${y*.85}px) rotate(${a}deg) scaleX(.2)`,opacity:1},{transform:`translate(${x+Math.cos(q)*8}px,${y+Math.sin(q)*8}px) rotate(${a}deg) scaleX(1)`,opacity:1,offset:.6},{transform:`translate(${x+Math.cos(q)*14}px,${y+Math.sin(q)*14}px) rotate(${a}deg) scaleX(0)`,opacity:0}],400)}l.onfinish=()=>s.remove()}],
+['ring','広がる輪','押した時','輪郭が外へ広がって消える','ソナー 波動 パルスリング',.5,e=>{const s=lay(e);an(bit(s,'inset:0;border:3px solid var(--pri);border-radius:inherit'),[{transform:'none',opacity:1},{transform:`scale(${1+40/e.offsetWidth},${1+40/e.offsetHeight})`,opacity:0}],500).onfinish=()=>s.remove()}],
+['lift','浮き上がる','触れた時','少し上がり、影が付く','ホバー リフト 影',.4,e=>an(e,[{filter:'drop-shadow(0 0 0 #0000)'},{transform:'translateY(-8px)',filter:'drop-shadow(0 10px 8px #0006)',offset:.4},{transform:'translateY(-8px)',filter:'drop-shadow(0 10px 8px #0006)',offset:.7},{transform:'none',filter:'drop-shadow(0 0 0 #0000)'}],900)],
+['tilt','立体に傾く（チルト）','触れた時','板が奥行きを持って左右に傾く','3D 回転',.8,e=>an(e,T3('perspective(400px)','perspective(400px) rotateY(24deg) rotateX(8deg)','perspective(400px) rotateY(-24deg) rotateX(-8deg)','perspective(400px)'),800)],
+['fill','塗りが流れ込む','触れた時','左から色が満ちて、引いていく','スライド 塗りつぶし',.7,e=>{const s=lay(e,1);an(bit(s,'inset:0;background:var(--dan);opacity:.55;transform-origin:left'),[{transform:'scaleX(0)'},{transform:'scaleX(1)',offset:.45},{transform:'scaleX(1)',offset:.6},{transform:'scaleX(0)'}],700).onfinish=()=>s.remove()}],
+['shake','首振り（シェイク）','気付かせる','左右に細かく揺れる。誤りの知らせに多い','ぶるぶる 揺れる エラー',.4,e=>an(e,T3('none','translateX(-8px)','translateX(8px)','translateX(-6px)','translateX(6px)','none'),400)],
+['swing','ベル揺れ','気付かせる','上を軸に、鈴のように振れる','ゆらゆら 通知',.7,e=>an(e,T3('none','rotate(12deg)','rotate(-10deg)','rotate(6deg)','rotate(-3deg)','none').map(k=>({...k,transformOrigin:'top center'})),700)],
+['heart','鼓動','気付かせる','2回続けてふくらむ','どきどき ハートビート',.7,e=>an(e,[{transform:'none'},{transform:'scale(1.14)',offset:.15},{transform:'none',offset:.3},{transform:'scale(1.14)',offset:.45},{transform:'none'}],700)],
+['blink','点滅','気付かせる','2回、薄くなって戻る','チカチカ ブリンク',1,e=>an(e,[{opacity:1},{opacity:.2,offset:.25},{opacity:1,offset:.5},{opacity:.2,offset:.75},{opacity:1}],1000)],
+['glow','光る','気付かせる','まわりに色がにじんで消える','グロー 発光',.8,e=>an(e,[{filter:'drop-shadow(0 0 0 #0f9dff00)'},{filter:'drop-shadow(0 0 14px #0f9dff)',offset:.5},{filter:'drop-shadow(0 0 0 #0f9dff00)'}],800)],
+['shine','光の筋が走る','飾る','斜めの光が左から右へ通り過ぎる','キラッ シャイン シマー',.6,e=>{const s=lay(e,1);an(bit(s,'inset:-20% auto -20% 0;width:40%;background:linear-gradient(90deg,#fff0,#fffd,#fff0)'),[{transform:'translateX(-120%) skewX(-20deg)'},{transform:'translateX(300%) skewX(-20deg)'}],600,{easing:'linear'}).onfinish=()=>s.remove()}],
+['flow','色が流れる','飾る','グラデーションが横へ動く','オーロラ 流れる',1.5,e=>{const s=lay(e,1);an(bit(s,'inset:0 -200% 0 0;background:linear-gradient(90deg,#ff8fb1,#ffd76a,#8fe3b0,#8ec5ff,#ff8fb1);opacity:.6'),[{transform:'translateX(0)'},{transform:'translateX(-60%)'}],1500,{easing:'linear'}).onfinish=()=>s.remove()}],
+['run','光が枠を1周','飾る','輪郭の上を光が回る','走る ボーダー 周回',1,e=>{const s=lay(e),w=e.offsetWidth,h=e.offsetHeight,k=Ek(e),r=Math.min(parseFloat(getComputedStyle(e).borderRadius)||0,h/2),p=e.style.clipPath?shape(k,w,h,r,1):P2(ring(w,h,'rough',r).length?Array.from({length:120},(_,i)=>{const[L,at]=walk(w,h,1,r);return at(i/120*L)}):[]);s.innerHTML=`<svg width="${w}" height="${h}" style="overflow:visible"><path d="${p}" pathLength="100" fill="none" stroke="var(--dan)" stroke-width="4" stroke-linecap="round" stroke-dasharray="16 84"/></svg>`;an($('path',s),[{strokeDashoffset:0},{strokeDashoffset:-100}],1000,{easing:'linear'}).onfinish=()=>s.remove()}],
+['drawl','線が描かれる','飾る','輪郭がペンでなぞるように現れる','ドロー 一筆書き',.8,e=>{const s=lay(e),w=e.offsetWidth,h=e.offsetHeight,k=Ek(e),r=Math.min(parseFloat(getComputedStyle(e).borderRadius)||0,h/2),[L,at]=walk(w,h,1,r),p=e.style.clipPath?shape(k,w,h,r,1):P2(Array.from({length:120},(_,i)=>at(i/120*L)));s.innerHTML=`<svg width="${w}" height="${h}" style="overflow:visible"><path d="${p}" pathLength="100" fill="none" stroke="var(--dan)" stroke-width="4" stroke-dasharray="100"/></svg>`;an($('path',s),[{strokeDashoffset:100},{strokeDashoffset:0,offset:.8},{strokeDashoffset:0,opacity:0}],1000).onfinish=()=>s.remove()}],
+['boil','輪郭が震える','飾る','手描きの線がコマごとに描き直される','ボイル 手描き アニメ',1.2,e=>{if(e._b)return;e._b=1;const d=e.closest('.d'),o=d.dataset.e;const k=['wave','zig','cloud','burst','rough','brush'].includes(Ek(e))?Ek(e):'rough';let i=0;const f=()=>{if(i++<8&&e.isConnected){d.dataset.e=k==='wave'||k==='zig'||k==='cloud'?'rough':k;coat(e,i);setTimeout(f,150)}else{if(o===undefined)delete d.dataset.e;else d.dataset.e=o;e._b=0;coat(e)}};f()}],
+['float','ふわふわ','飾る','ゆっくり上下する','浮遊 漂う',2,e=>an(e,T3('none','translateY(-10px)','none','translateY(6px)','none'),2000,{easing:'ease-in-out'})],
+['glitch','グリッチ','飾る','映像が乱れたように色と位置がずれる','ノイズ バグ',.4,e=>an(e,[{transform:'none',filter:'none'},{transform:'translate(-5px,2px) skewX(8deg)',filter:'drop-shadow(5px 0 0 #ff2d6f) drop-shadow(-5px 0 0 #00b7d4)'},{transform:'translate(5px,-2px) skewX(-6deg)',filter:'drop-shadow(-4px 0 0 #ff2d6f) drop-shadow(4px 0 0 #00b7d4)'},{transform:'none',filter:'none'}],400,{easing:'steps(4,end)'})],
+['vanish','縮んで消える','去る時','小さくなって消える（見本は元に戻す）','退場 閉じる',.3,e=>an(e,[{transform:'none',opacity:1},{transform:'scale(.2)',opacity:0,offset:.3},{transform:'scale(.2)',opacity:0,offset:.7},{transform:'none',opacity:1}],1000)],
+['fly','飛んでいく','去る時','右上へ小さくなりながら去る（見本は元に戻す）','送信 紙飛行機',.4,e=>an(e,[{transform:'none',opacity:1,easing:'ease-in'},{transform:'translate(90px,-60px) scale(.3) rotate(12deg)',opacity:0,offset:.4},{transform:'none',opacity:0,offset:.8},{transform:'none',opacity:1}],1000)]];
+/* 掛ける先の部品 */
+const TG=[['btn','ボタン','<button class="b p w" data-a="nop">保存</button>'],['card','カード','<div class="box fcard"><b>かけ算の筆算</b><br><small>3年・9時間</small></div>'],['field','入力欄','<input class="f fcard" value="校外学習" aria-label="見本の欄">'],['chip','チップ','<button class="chip" data-a="press" aria-pressed="true">未提出</button>'],['seg','セグメント','<div class="seg fcard" role="radiogroup" aria-label="見本"><button role="radio" data-a="pk" aria-checked="true">日</button><button role="radio" data-a="pk" aria-checked="false">週</button><button role="radio" data-a="pk" aria-checked="false">月</button></div>'],['ban','バナー','<div class="nb fcard" style="background:var(--tint)">名簿が未登録です</div>'],['modal','モーダル','<div class="box fcard" style="text-align:center"><b>消しますか</b><div class="row mid" style="margin-top:8px"><span class="tg">消す</span><span class="tg">やめる</span></div></div>'],['fab','丸いボタン（FAB）','<button class="fab" style="position:static" data-a="nop" aria-label="追加">＋</button>'],['bar','プログレスバー','<div class="pb fbar" style="height:24px"><i style="transform:scaleX(.6)"></i></div>'],['pic','写真の枠','<div class="skf fcard" style="height:96px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(165deg,transparent 60%,#0f5ea8 61%),linear-gradient(200deg,transparent 55%,#8b929a 56%),#d7e8f8"></div>']];
+const opt=(xs,v,n)=>`<option value="">${n}</option>`+xs.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('');
+const FC=['edge','color','fx'];
+const fin=four=>`<div class="fin${four?' four':''}">${four?`<label>掛ける部品<select class="f" data-f="t">${TG.map(t=>`<option value="${t[0]}" ${t[0]===F.t?'selected':''}>${t[1]}</option>`).join('')}</select></label>`:''}<label>輪郭<select class="f" data-f="e">${opt(E,F.e,'ふつう')}</select></label><label>色<select class="f" data-f="c">${opt(K,F.c,'ふつう')}</select></label><label>効果<select class="f" data-f="x">${opt(X,F.x,'なし')}</select></label><button class="b" data-a="plain">元に戻す</button><p class="fs"></p></div>`;
+const fsay=()=>{const n=[F.e&&'輪郭は「'+E.find(x=>x[0]===F.e)[1]+'」',F.c&&'色は「'+K.find(x=>x[0]===F.c)[1]+'」',F.x&&'効果は「'+X.find(x=>x[0]===F.x)[1]+'」'].filter(Boolean);return n.length?n.join('、'):''};
+const ft=()=>TG.find(t=>t[0]===F.t);
+const tile=(ax,x)=>{const t=ft(),n=bare(t[1]),fx=ax==='x',d=fx?`（${x[2]}に、${x[3].replace(/。/g,'、').replace('（見本は元に戻す）','')}、${Math.min(.5,x[5])}秒）`:`（${x[2].replace(/。/g,'、')}）`,txt=ax==='e'?`${n}の輪郭を「${x[1]}」${d}にしてください`:ax==='c'?`${n}の色を「${x[1]}」${d}にしてください`:`${n}に「${x[1]}」の効果${d}を付けてください`;
+return`<div class="v fv"><div class="d" data-${ax}="${x[0]}">${t[2]}</div><div class="vt2${fx?' play2':''}"><span><b class="vn">${x[1]}</b>${fx?x[3]:x[2]}</span>${fx?`<button data-a="fire">動かす</button>`:''}<button data-a="copy" data-own="${ax}" data-t="${txt}">コピー</button></div></div>`};
+const cata=k=>k==='edge'?`<div class="fg">${E.map(x=>tile('e',x)).join('')}</div>`:k==='color'?`<div class="fg">${K.map(x=>tile('c',x)).join('')}</div>`:[...new Set(X.map(x=>x[2]))].map(s=>`<h3 class="fh">${s}</h3><div class="fg">${X.filter(x=>x[2]===s).map(x=>tile('x',x)).join('')}</div>`).join('');
+const fire=(el,k,p)=>{const x=X.find(v=>v[0]===k);if(x&&el)x[6](el,p)};
+const hint=()=>{const p=$('.fs');if(!p)return;const s=fsay();p.textContent=s?`${s}。${F.x?'効果は、見本を押すと動く。':''}コピーする文にも入る`:FC.includes(cat)&&!$('#q').value.trim()?'下は一覧。上で選ぶと、輪郭・色・効果を重ねて見られる':'選ぶと、このページの見本すべてに掛かる'};
+document.addEventListener('change',e=>{const k=e.target.dataset?.f;if(!k)return;F[k]=e.target.value;if(k==='t'){const y=scrollY;render();scrollTo(0,y);$('[data-f=t]').focus({preventScroll:true})}else{paint();hint()}});
+/* 押すと部品の状態（選択中など）が変わるので、掛け直してから効果を動かす */
+document.addEventListener('click',e=>{const d=e.target.closest?.('.d');if(!d)return;if(F.e||F.c||'e'in d.dataset||'c'in d.dataset)paint(d.parentNode);const k=d.dataset.x??F.x;if(k&&!e.target.closest('.va>summary'))fire(e.target.closest(BX+',.stt')||(d.dataset.x?$(BX,d):null),k,e.detail?e:null)});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>paint());new MutationObserver(()=>paint()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const init=()=>{const v=$('#iv');if(v)check();};
 const check=()=>{const v=$('#iv'),n=Number(v.value.normalize('NFKC')),ng=!(Number.isInteger(n)&&n>=1&&n<=40);v.classList.toggle('ng',ng);$('#ive').textContent=ng?'× 1〜40の数を入れてください':''};
 const render=()=>{const q=$('#q').value.trim(),m=$('#m');document.body.className=!q&&cat==='shape'?'shape':'';$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',!q&&b.dataset.tab===cat));
-if(q){const f=find(q),n=f.c.length+f.p.length+f.s.length;m.innerHTML=`<h2>${n?n+'件':'見つからない'}</h2><p class="lead">${n?'触って、思っていた物か確かめる。':'言葉を短くする（例：「横から」「消える」「丸い」）。または上の分類から探す。'}</p>`+(f.p.length+f.s.length?`<ul class="jump">${f.p.map(([p,i])=>`<li><a href="#place" data-go="${i}">${p[0]}：${p[2]}</a></li>`).join('')}${f.s.map(s=>`<li><a href="#shape" data-gs="${s[0]}">${s[1]}：${s[3]}</a></li>`).join('')}</ul>`:'')+`<div class="list">${f.c.map(card).join('')}</div>`}
-else{const g=G.find(x=>x[0]===cat);m.innerHTML=`<h2>${g[2]}</h2><p class="lead">${g[3]}</p>`+(cat==='place'?place():cat==='shape'?play():`<div class="list">${C.filter(c=>c[1]===cat).map(card).join('')}</div>`);if(cat==='place')setPart(part);if(cat==='shape')draw()}init();ind();
-if(q){const w=norm(q).split(/\s+/).filter(Boolean);$$('.v').forEach(v=>{const n=norm($('.vn',v).textContent);if(w.every(x=>n.includes(x))){v.classList.add('hit');v.closest('details.va').open=true}})}};
+if(q){const f=find(q),n=f.c.length+f.p.length+f.s.length+f.f.length;m.innerHTML=`<h2>${n?n+'件':'見つからない'}</h2><p class="lead">${n?'触って、思っていた物か確かめる。':'言葉を短くする（例：「横から」「消える」「丸い」）。または上の分類から探す。'}</p>`+(f.p.length+f.s.length?`<ul class="jump">${f.p.map(([p,i])=>`<li><a href="#place" data-go="${i}">${p[0]}：${p[2]}</a></li>`).join('')}${f.s.map(s=>`<li><a href="#shape" data-gs="${s[0]}">${s[1]}：${s[3]}</a></li>`).join('')}</ul>`:'')+(n?fin(f.f.length):'')+(f.f.length?`<h3 class="fh">輪郭・色・効果</h3><div class="fg">${f.f.map(([a,x])=>tile(a,x)).join('')}</div>`:'')+`<div class="list">${f.c.map(card).join('')}</div>`}
+else{const g=G.find(x=>x[0]===cat);m.innerHTML=`<h2>${g[2]}</h2><p class="lead">${g[3]}</p>`+fin(FC.includes(cat))+(FC.includes(cat)?cata(cat):cat==='place'?place():cat==='shape'?play():`<div class="list">${C.filter(c=>c[1]===cat).map(card).join('')}</div>`);if(cat==='place')setPart(part);if(cat==='shape')draw()}init();ind();paint();hint();
+if(q){const w=norm(q).split(/\s+/).filter(Boolean);$$('.v').forEach(v=>{const n=norm($('.vn',v).textContent);if(w.every(x=>n.includes(x))){v.classList.add('hit');const o=v.closest('details.va');if(o)o.open=true}})}};
 const go=(id,push)=>{const c=C.find(x=>x[0]===id);if(!c&&!G.some(g=>g[0]===id))return;$('#q').value='';cat=c?c[1]:id;render();if(push)history.replaceState(null,'','#'+id);if(c){const e=document.getElementById(id);e.scrollIntoView();e.classList.add('hit')}};
 const toTop=()=>{const t=$('.bar').offsetTop,h=$('.top').offsetHeight;if(scrollY>h)scrollTo(0,h)};
 const closePops=x=>$$('.w.on').forEach(w=>{if(w!==x){w.classList.remove('on');$('[aria-expanded]',w)?.setAttribute('aria-expanded',false)}});
@@ -531,7 +653,9 @@ md:b=>{pick(b,'aria-pressed');b.parentNode.nextElementSibling.textContent=b.text
 mv:b=>b.closest('.d').firstElementChild.classList.toggle('off'),
 ez:b=>$('.ez',b.closest('.d')).classList.toggle('go'),
 reset:()=>{S.forEach(s=>{V[s[0]]=s[7];$(`[data-s=${s[0]}]`).value=s[7]});draw()},
-copy:async b=>{const s=b.previousElementSibling;let ok=true;try{await navigator.clipboard.writeText(b.dataset.t||s.textContent)}catch{const r=document.createRange();r.selectNodeContents(s);const g=getSelection();g.removeAllRanges();g.addRange(r);ok=document.execCommand('copy')}b.textContent=ok?'写した':'選択中';clearTimeout(T.get(b));T.set(b,setTimeout(()=>b.textContent='コピー',1500))}};
+plain:()=>{Object.assign(F,{e:'',c:'',x:''});$$('[data-f]').forEach(s=>{if(s.dataset.f!=='t')s.value=''});paint();hint()},
+fire:b=>{const d=$('.d',b.closest('.v'));fire($(BX,d),d.dataset.x)},
+copy:async b=>{const s=b.previousElementSibling,o=b.dataset.own,z=o?[['e','輪郭',E],['c','色',K],['x','効果',X]].filter(([a])=>a!==o&&F[a]).map(([a,n,l])=>`${n}は「${l.find(x=>x[0]===F[a])[1]}」`).join('、'):b.closest('.ctl,.sayb')?'':fsay(),tx=(b.dataset.t||s.textContent)+(z?'。'+z+'にしてください':'');let ok=true;try{await navigator.clipboard.writeText(tx)}catch{const r=document.createRange();r.selectNodeContents(s);const g=getSelection();g.removeAllRanges();g.addRange(r);ok=document.execCommand('copy')}b.textContent=ok?'写した':'選択中';clearTimeout(T.get(b));T.set(b,setTimeout(()=>b.textContent='コピー',1500))}};
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest('.w'))closePops();
 const tab=t.closest('[data-tab]');if(tab){go(tab.dataset.tab,1);toTop();return}
 const l=t.closest('a[href^="#"]');if(l){e.preventDefault();if(l.dataset.go)part=+l.dataset.go;go(l.hash.slice(1),1);if(l.dataset.gs){const x=$('#p-'+l.dataset.gs);x.scrollIntoView({block:'center'});$('input',x).focus({preventScroll:true})}else if(l.dataset.go)toTop();return}
@@ -553,8 +677,8 @@ if(g){clearTimeout(g.h);const dx=e.clientX-g.x,dy=e.clientY-g.y,dt=Date.now()-g.
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 $('#clr').onclick=()=>{$('#q').value='';render();$('#q').focus()};
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
-const h=window.claude?.hot,boot=d=>{if(d?.cat){cat=d.cat;part=d.part|0;Object.assign(V,d.V);$('#q').value=d.q||'';render()}else{render();if(location.hash)go(location.hash.slice(1))}};
-h?.snapshot?.(()=>({cat,part,V,q:$('#q').value}));h?.ready?h.ready(boot):boot(h?.data);
+const h=window.claude?.hot,boot=d=>{if(d?.cat){cat=d.cat;part=d.part|0;Object.assign(V,d.V);Object.assign(F,d.F);$('#q').value=d.q||'';render()}else{render();if(location.hash)go(location.hash.slice(1))}};
+h?.snapshot?.(()=>({cat,part,V,F,q:$('#q').value}));h?.ready?h.ready(boot):boot(h?.data);
 }
 </script>
 </body>
