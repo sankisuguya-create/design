@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>弦と縞に高さを足す</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1b2233;font:16px/1.6 system-ui,"Hiragino Sans","BIZ UDPGothic","Yu Gothic UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:16px 16px 40px}h1{font-size:22px;margin:0 0 4px}p{margin:0}
+.bar{position:sticky;top:0;z-index:2;background:#fff;display:flex;flex-wrap:wrap;gap:8px 20px;padding:10px 0;align-items:center}
+.seg{display:flex;flex-wrap:wrap;border:2px solid #8d94a6;border-radius:12px;overflow:hidden}.seg button{border:0;border-left:1px solid #8d94a6;background:#fff;font:inherit;font-weight:700;color:inherit;min-height:44px;padding:0 14px;cursor:pointer}
+.seg button:first-child{border-left:0}.seg [aria-pressed=true]{background:#1b2233;color:#fff}button:focus-visible{outline:3px solid #1d4ed8;outline-offset:-3px}
+label{display:flex;align-items:center;gap:8px;font-weight:700}input{width:130px;height:44px;accent-color:#1b2233}
+#all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}#all.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:800px){#all{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:18px;margin:0}section p{font-size:15px}canvas{display:block;width:100%;border-radius:18px;margin-top:8px;cursor:pointer;touch-action:manipulation}
+</style></head><body><main><h1>弦と縞に高さを足す</h1><p>1マスで2つを伝える。<b>高さ＝何日たまっているか</b>（1〜3日）、<b>山の数・折れの数・縞の傾き＝今学期に忘れた回数</b>（1〜4回）。押すと沈み、もう一度押すと戻る。</p>
+<div class="bar"><div id="bar" style="display:contents"></div><label>向き<input type="range" id="yaw" min="-35" max="35" value="16"></label><label>見おろし<input type="range" id="tilt" min="35" max="90" value="56"></label></div><div id="all"></div></main><script>
+(function(){
+"use strict";
+var NAMES="あおき いしかわ うえだ えんどう おおの かとう きむら くどう けんもち こばやし さいとう しみず すずき せきぐち そのだ たなか ちば つじ てらだ ながい にしだ ぬまた のむら はしもと ひらの ふじい ほんだ まつもと みやざき むらかみ".split(" ");
+var ITEMS=["漢字","計算","音読"],COL=[[200,42,74],[24,104,190],[46,125,62]],INK=[27,34,51],FONT='system-ui,"Hiragino Sans","BIZ UDPGothic","Yu Gothic UI",sans-serif';
+var CW=118,RH=44,NM=134,GAP=40,NG=28,N=30;
+var S={v:"all",at:"mid",yaw:16,tilt:56},to=[],z=[],vel=[],views=[],raf=0,last=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function days(i){var h=(i*37+11)%17;return h<10?1:h<14?2:3;}
+function times(i){var h=(i*29+5)%13;return h<4?1:h<8?2:h<11?3:4;}
+function goal(i,at){var h=(i*53+29)%90/90;return at==="none"?days(i):at==="mid"?(h<.62?0:days(i)):at==="few"?(i===13||i===20||i===31||i===67?days(i):0):0;}
+for(var i=0;i<N*3;i++){to[i]=z[i]=goal(i,"mid");vel[i]=0;}
+function mix(a,b,t){t=Math.max(0,Math.min(1,t));return "rgb("+a.map(function(x,i){return Math.round(x+(b[i]-x)*t);}).join()+")";}
+function most(r){return Math.max(0,z[r*3],z[r*3+1],z[r*3+2]);}
+function near(v){return Math.min(1,Math.abs(v));}
+/* 置き場所：床の上の座標。30人は15人ずつ2列 */
+function cell(o,i){var r=i/3|0,b=r/o.per|0;return [b*(NM+CW*3+GAP)+NM+(i%3)*CW,(r%o.per)*RH];}
+/* 床(x,y)と高さhを画面へ */
+function P(o,x,y,h){return [o.ox+(x*o.c-y*o.s)*o.k,o.oy+((x*o.s+y*o.c)*o.t-h*o.u)*o.k];}
+function back(o,X,Y,h){var a=(X-o.ox)/o.k,b=((Y-o.oy)/o.k+h*o.u)/o.t;return [a*o.c+b*o.s,-a*o.s+b*o.c];}
+function floor(o,h){var q=o.q,k=o.k*q;o.g.setTransform(o.c*k,o.s*o.t*k,-o.s*k,o.c*o.t*k,o.ox*q,(o.oy-h*o.u*o.k)*q);}
+function flat(o){o.g.setTransform(o.q,0,0,o.q,0,0);}
+function path(o,a,close){var g=o.g;g.beginPath();a.forEach(function(p,i){i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});if(close)g.closePath();}
+function lineTo(o,x,y){var a=P(o,x,y,0),b=P(o,x+CW,y,0);o.g.moveTo(a[0],a[1]);o.g.lineTo(b[0],b[1]);}
+function win(t){return Math.pow(Math.sin(Math.PI*t),.6);}
+function wave(t,n){return win(t)*(.5-.5*Math.cos(2*Math.PI*n*t))/(1);}
+
+var V=[
+{id:"ridge",up:29,base:function(o,i,x,y){lineTo(o,x,y+RH*.62);},hgt:function(i,a){return wave(a,times(i));},t:"弦1　山なみ",d:"弦が床から立ち上がる。山の高さ＝日数、山の数＝忘れた回数。学級が1つの山なみになり、終わると平らな線にもどる",bg:[243,237,226],line:[205,194,175],
+ cell:function(o,i,p){var v=z[i],q=near(v),n=times(i),g=o.g,a=[],m=12*n+8,y=p[1]+RH*.62;
+  for(var s=0;s<=m;s++){var t=s/m;a.push(P(o,p[0]+t*CW,y,v*this.up*wave(t,n)));}
+  if(q>.004){path(o,a.concat([P(o,p[0]+CW,y,0),P(o,p[0],y,0)]),true);g.fillStyle=mix(this.bg,COL[i%3],.16*q);g.fill();}
+  path(o,a);g.strokeStyle=mix(this.line,COL[i%3],q);g.lineWidth=(1+1.9*q)*o.k;g.stroke();}},
+{id:"screen",up:14,base:function(o,i,x,y){lineTo(o,x,y+RH*.55);},t:"弦2　びょうぶ",d:"弦を上から見た形のまま、壁として立てる。壁の高さ＝日数、折れの数＝忘れた回数。終わると、伸びながら床へ沈んで1本の線になる",bg:[236,238,241],line:[190,196,206],
+ cell:function(o,i,p){var v=Math.max(0,z[i]),q=near(v),n=times(i),g=o.g,y=p[1]+RH*.55,m=n*2,me=this,h=v*this.up,f=[];
+  function at(s){var t=s/m,e=s===0||s===m?0:s%2?-1:.75;return [p[0]+t*CW,y+e*RH*.27*q];}
+  for(var s=0;s<m;s++){var a=at(s),b=at(s+1);f.push([a,b,(a[0]+b[0])*o.s+(a[1]+b[1])*o.c,s]);}
+  f.sort(function(a,b){return a[2]-b[2];});
+  f.forEach(function(w){var a=w[0],b=w[1];path(o,[P(o,a[0],a[1],h),P(o,b[0],b[1],h),P(o,b[0],b[1],0),P(o,a[0],a[1],0)],true);g.fillStyle=mix(me.bg,COL[i%3],q*(w[3]%2?.78:.36));g.fill();
+   path(o,[P(o,a[0],a[1],h),P(o,b[0],b[1],h)]);g.strokeStyle=mix(me.line,COL[i%3].map(function(c){return c*.72;}),q);g.lineWidth=(1+1.2*q)*o.k;g.lineCap="round";g.stroke();});}},
+{id:"block",up:11,t:"縞1　縞の段",d:"縞のマスが箱になって浮く。浮いた高さ＝日数、縞の傾き＝忘れた回数。沈みながら縞が回り、縞も段差も同時に消える",bg:[233,231,225],line:[205,201,191],
+ cell:function(o,i,p){var v=Math.max(0,z[i]),q=near(v),n=times(i),g=o.g,h=v*this.up,x=p[0],y=p[1],x1=x+CW,y1=y+RH,c=COL[i%3];
+  if(q>.004){var side=function(a,b,d){path(o,[P(o,a[0],a[1],h),P(o,b[0],b[1],h),P(o,b[0],b[1],0),P(o,a[0],a[1],0)],true);g.fillStyle=mix(this.bg,c.map(function(w){return w*d;}),q*.9);g.fill();}.bind(this);
+   side([x,y1],[x1,y1],.92);if(o.s>0)side([x1,y],[x1,y1],.62);else if(o.s<0)side([x,y],[x,y1],.62);}
+  floor(o,h);g.fillStyle=mix(this.bg,[255,255,255],q*.75);g.save();g.beginPath();g.rect(x,y,CW+.4,RH+.4);g.clip();g.fillRect(x,y,CW+.4,RH+.4);
+  stripes(g,x,y,CW,RH,q*n*Math.PI/6*(n===4?.95:1),mix(this.line,c,q),1.2+q*2,14);g.restore();flat(o);}},
+{id:"cloth",up:24,base:function(o,i,x,y){for(var l=0;l<6;l++)lineTo(o,x,y+(l+.5)/6*RH);},hgt:function(i,a,b){return wave(a,times(i))*Math.pow(Math.sin(Math.PI*b),.9);},t:"縞2　縞のふくらみ",d:"縞は1枚の布。まだのマスだけ、布が下から押し上げられる。ふくらみの高さ＝日数、山の数＝忘れた回数。マスの線は初めから無い",bg:[19,30,56],line:[62,80,120],
+ cell:function(o,i,p){var v=z[i],q=near(v),n=times(i),g=o.g,L=6,c=[[255,120,160],[96,200,255],[120,226,140]][i%3],m=6*n+6;
+  g.lineJoin="bevel";for(var l=0;l<L;l++){var u=(l+.5)/L,y=p[1]+u*RH,e=Math.pow(Math.sin(Math.PI*u),.9),a=[];
+   for(var s=0;s<=m;s++){var t=s/m;a.push(P(o,p[0]+t*CW,y,v*this.up*e*wave(t,n)));}
+   if(m>1){path(o,a.concat([P(o,p[0]+CW,y+RH/L*.5,0),P(o,p[0],y+RH/L*.5,0)]),true);g.fillStyle=mix(this.bg,this.bg,0);g.fill();}
+   path(o,a);g.strokeStyle=mix(this.line,c,q);g.lineWidth=(.9+.9*q)*o.k;g.stroke();}}}];
+/* 縞は四角の内側だけを計算して引く（切り抜きを使わないので軽い） */
+function stripes(g,x,y,w,h,a,col,lw,ex){ex=ex||0;var sp=9,B=-Math.PI/4,A=B+a,nx=-Math.sin(A),ny=Math.cos(A),cx=x+w/2,cy=y+h/2,ph=((-cx*Math.sin(B)+cy*Math.cos(B))%sp+sp)%sp,M=Math.ceil((w+h)/2/sp)*sp;
+ g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(var d=-M-ph;d<=M;d+=sp){var px=cx+nx*d,py=cy+ny*d,ux=ny,uy=-nx,t0=-1e6,t1=1e6;
+  [[ux,x-px,x+w-px],[uy,y-py,y+h-py]].forEach(function(e){if(Math.abs(e[0])<1e-9){if(e[1]>0||e[2]<0)t0=1e9;return;}var p=e[1]/e[0],q=e[2]/e[0];t0=Math.max(t0,Math.min(p,q));t1=Math.min(t1,Math.max(p,q));});
+  if(t0-ex<t1+ex){t0-=ex;t1+=ex;g.moveTo(px+ux*t0,py+uy*t0);g.lineTo(px+ux*t1,py+uy*t1);}}g.stroke();}
+
+function angle(o){var y=S.yaw*Math.PI/180,t=S.tilt*Math.PI/180;o.c=Math.cos(y);o.s=Math.sin(y);if(Math.abs(o.s)<1e-6)o.s=0;o.t=Math.sin(t);o.u=Math.cos(t);if(o.u<1e-6)o.u=0;
+ var b=Math.ceil(o.n/o.per),w=b*(NM+CW*3)+(b-1)*GAP,h=o.per*RH,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;o.k=1;o.ox=o.oy=0;
+ [[0,0],[w,0],[0,h+36],[w,h+36]].forEach(function(q){[0,q[1]===0&&q[0]?o.v.up*3:0].forEach(function(e){var p=P(o,q[0],q[1],e);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});});
+ o.k=Math.min((o.W-32)/(x1-x0),(o.H-28)/(y1-y0));o.ox=(o.W-(x0+x1)*o.k)/2;o.oy=(o.H-(y0+y1)*o.k)/2;
+ o.order=[];for(var i=0;i<o.n*3;i++){var c=cell(o,i);o.order.push([i,(c[0]+CW/2)*o.s+(c[1]+RH/2)*o.c]);}o.order.sort(function(a,b){return a[1]-b[1]||a[0]-b[0];});}
+function size(o){if(!o.el.isConnected)return;o.W=Math.max(280,o.el.clientWidth);o.H=Math.round(o.n>12?Math.min(760,o.W*.62):o.W*.86);o.q=Math.min(2,window.devicePixelRatio||1);o.el.style.height=o.H+"px";o.el.width=o.W*o.q;o.el.height=o.H*o.q;angle(o);}
+function word(o,s,x,y,px,col,al){floor(o,0);var g=o.g;g.font="700 "+px+"px "+FONT;g.textAlign=al;g.textBaseline="middle";g.fillStyle=col;g.fillText(s,x,y);flat(o);}
+function box(o,i,v){var c=cell(o,i),H=o.v.up*(Math.max(0,v)+.2),x=c[0]-(i%3?0:NM)-4,x1=c[0]+CW+4,y=c[1]-4,y1=c[1]+RH+4,a=[P(o,x,y,H),P(o,x1,y,H),P(o,x,y1,H),P(o,x1,y1,H),P(o,x,y,-4),P(o,x1,y,-4),P(o,x,y1,-4),P(o,x1,y1,-4)],X=a.map(function(p){return p[0];}),Y=a.map(function(p){return p[1];});
+ return [Math.floor(Math.min.apply(0,X)),Math.floor(Math.min.apply(0,Y)),Math.ceil(Math.max.apply(0,X)),Math.ceil(Math.max.apply(0,Y))];}
+/* ch：動いているマス。少ない時は、その範囲だけ描き直す */
+function paint(o,ch){var g=o.g,v=o.v,dark=v.id==="cloth",ink=dark?[255,255,255]:INK,q=null;flat(o);
+ if(ch){ch=ch.filter(function(i){return i<o.n*3;});if(!ch.length)return;if(ch.length<9){q=[1e9,1e9,-1e9,-1e9];ch.forEach(function(i){[i,i-i%3].forEach(function(j){var b=box(o,j,j===i?Math.max(days(i),z[i]):0);q=[Math.min(q[0],b[0]),Math.min(q[1],b[1]),Math.max(q[2],b[2]),Math.max(q[3],b[3])];});});}}
+ g.save();if(q){g.beginPath();g.rect(q[0],q[1],q[2]-q[0],q[3]-q[1]);g.clip();}
+ g.fillStyle=mix(v.bg,v.bg,0);g.fillRect(0,0,o.W,o.H);g.lineJoin="round";g.lineCap="butt";
+ var B=Math.ceil(o.n/o.per),b,c,h;
+ if(v.base){g.beginPath();for(b=0;b<o.n*3;b++)if(near(z[b])<.004){h=cell(o,b);v.base(o,b,h[0],h[1]);}g.strokeStyle=mix(v.line,v.line,0);g.lineWidth=o.k;g.stroke();}
+ else for(b=0;b<B;b++){h=cell(o,b*o.per*3);floor(o,0);stripes(g,h[0],h[1],CW*3,RH*o.per,0,mix(v.line,v.line,0),1.2);flat(o);}
+ var pale=mix(v.line,ink,dark?.28:.12);
+ for(var r=0;r<o.n;r++){var p=cell(o,r*3),m=most(r);word(o,NAMES[r],p[0]-NG,p[1]+RH*.56,22,m<.004?pale:mix(v.line,ink,.2+m),"right");}
+ o.order.forEach(function(e){var i=e[0],b;if(near(z[i])<.004)return;if(q){b=box(o,i,z[i]);if(b[0]>q[2]||b[2]<q[0]||b[1]>q[3]||b[3]<q[1])return;}v.cell(o,i,cell(o,i));});
+ for(b=0;b<B;b++)for(c=0;c<3;c++){h=cell(o,b*o.per*3+c);word(o,ITEMS[c],h[0]+CW/2,o.per*RH+20,20,dark?"#c9d4ee":"#3b4252","center");}
+ g.restore();}
+function hit(o,X,Y){for(var j=o.order.length-1;j>=0;j--){var i=o.order[j][0],c=cell(o,i),H=Math.max(0,z[i])*o.v.up;for(var h=H;;h=Math.max(0,h-3)){var f=back(o,X,Y,h),a=(f[0]-c[0])/CW,b=(f[1]-c[1])/RH;if(a>=0&&a<1&&b>=0&&b<1&&(!h||!o.v.hgt||h<=H*o.v.hgt(i,a,b)))return i;if(h<=0)break;}}return -1;}
+
+function step(t){var dt=Math.min(.3,last?(t-last)/1000:.016),M=Math.ceil(dt/.008),live=false,ch=[];last=t;
+ for(var i=0;i<N*3;i++){if(z[i]===to[i]&&!vel[i])continue;ch.push(i);for(var s=0;s<M;s++){vel[i]+=(200*(to[i]-z[i])-23*vel[i])*dt/M;z[i]+=vel[i]*dt/M;}if(Math.abs(to[i]-z[i])<.004&&Math.abs(vel[i])<.03){z[i]=to[i];vel[i]=0;}else live=true;}
+ views.forEach(function(o){paint(o,ch);});raf=live?requestAnimationFrame(step):0;}
+function go(){if(calm){for(var i=0;i<N*3;i++){z[i]=to[i];vel[i]=0;}views.forEach(function(o){paint(o);});return;}if(!raf){last=0;raf=requestAnimationFrame(step);}}
+var OPT=[["v","見る案",[["all","4つを並べる"],["ridge","弦1"],["screen","弦2"],["block","縞1"],["cloth","縞2"]]],["at","進み具合",[["none","始め"],["mid","途中"],["few","あと少し"],["done","全部済み"]]]];
+function bar(){document.getElementById("bar").innerHTML=OPT.map(function(o){return '<div class="seg" role="group" aria-label="'+o[1]+'">'+o[2].map(function(x){return '<button data-k="'+o[0]+'" data-v="'+x[0]+'" aria-pressed="'+(S[o[0]]===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>';}).join("");}
+function build(){var all=S.v==="all",box=document.getElementById("all"),list=V.filter(function(v){return all||v.id===S.v;});box.className=all?"":"one";
+ box.innerHTML=list.map(function(v){return '<section><h2>'+v.t+'</h2><p>'+v.d+'</p><canvas id="c-'+v.id+'" role="img" aria-label="'+v.t+' の見本"></canvas></section>';}).join("");
+ views=list.map(function(v){var el=document.getElementById("c-"+v.id),o={v:v,el:el,g:el.getContext("2d"),n:all?12:30,per:all?12:15};size(o);paint(o);
+  el.addEventListener("click",function(e){var b=el.getBoundingClientRect(),i=hit(o,e.clientX-b.left,e.clientY-b.top);if(i<0)return;to[i]=to[i]?0:days(i);S.at="";bar();go();});return o;});window.HIT={o:views[0],P:P,cell:cell,hit:hit,z:z};}
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.dataset.k;S[k]=b.dataset.v;bar();document.querySelector('[data-k="'+k+'"][data-v="'+S[k]+'"]').focus({preventScroll:true});
+ if(k==="v")build();else{for(var i=0;i<N*3;i++)to[i]=goal(i,S.at);go();}});
+["yaw","tilt"].forEach(function(k){document.getElementById(k).addEventListener("input",function(){S[k]=+this.value;views.forEach(function(o){angle(o);paint(o);});});});
+addEventListener("resize",function(){views.forEach(function(o){size(o);paint(o);});});
+bar();build();
+})();
+</script></body></html>

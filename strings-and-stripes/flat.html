@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>合うと消える5つのレイアウト</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1b2233;font:16px/1.6 system-ui,"Hiragino Sans","BIZ UDPGothic","Yu Gothic UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:16px 16px 40px}h1{font-size:22px;margin:0 0 4px}p{margin:0}
+.bar{position:sticky;top:0;z-index:2;background:#fff;display:flex;flex-wrap:wrap;gap:8px 20px;padding:10px 0}
+.seg{display:flex;flex-wrap:wrap;border:2px solid #8d94a6;border-radius:12px;overflow:hidden}.seg button{border:0;border-left:1px solid #8d94a6;background:#fff;font:inherit;font-weight:700;color:inherit;min-height:44px;padding:0 14px;cursor:pointer}
+.seg button:first-child{border-left:0}.seg [aria-pressed=true]{background:#1b2233;color:#fff}button:focus-visible{outline:3px solid #1d4ed8;outline-offset:-3px}
+#all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}#all.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:800px){#all{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:18px;margin:0}section p{font-size:15px}canvas{display:block;width:100%;border-radius:18px;margin-top:8px;cursor:pointer;touch-action:manipulation}
+</style></head><body><main><h1>合うと消える5つのレイアウト</h1><p>同じ学級・同じ宿題を、5つの原理で描いた。ずれの大きさは「何日たまっているか」（1〜3日）。押すと合い、もう一度押すとずれる。</p>
+<div class="bar" id="bar"></div><div id="all"></div></main><script>
+(function(){
+"use strict";
+var NAMES="あおき いしかわ うえだ えんどう おおの かとう きむら くどう けんもち こばやし さいとう しみず すずき せきぐち そのだ たなか ちば つじ てらだ ながい にしだ ぬまた のむら はしもと ひらの ふじい ほんだ まつもと みやざき むらかみ".split(" ");
+var ITEMS=["漢字","計算","音読"],T=Math.PI*2,FONT='system-ui,"Hiragino Sans","BIZ UDPGothic","Yu Gothic UI",sans-serif';
+var S={v:"all",at:"mid"},N=30,to=[],z=[],vel=[],views=[],raf=0,last=0,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function lv(i){var h=(i*37+11)%17;return h<11?1:h<15?2:3;}
+function goal(i,at){var h=(i*53+29)%90/90;return at==="none"?lv(i):at==="mid"?(h<.62?0:lv(i)):at==="few"?(i===13||i===20||i===31||i===67?lv(i):0):0;}
+for(var i=0;i<N*3;i++){to[i]=z[i]=goal(i,"mid");vel[i]=0;}
+function mix(a,b,t){t=Math.max(0,Math.min(1,t));return "rgb("+a.map(function(x,i){return Math.round(x+(b[i]-x)*t);}).join()+")";}
+function most(r){return Math.max(0,z[r*3],z[r*3+1],z[r*3+2]);}
+function txt(g,s,x,y,px,col,al){g.font="700 "+px+"px "+FONT;g.textAlign=al||"center";g.textBaseline="middle";g.fillStyle=col;g.fillText(s,x,y);}
+
+var V=[
+{id:"plate",t:"A　色ずれ",d:"名前が3色の版で刷ってある。ずれる向き＝どの宿題、ずれ幅＝日数。合うと、ただの名前に戻る",bg:"#f7f4ee",
+ cols:function(n){return n>12?6:3;},h:function(n){return n>12?640:440;},
+ cell:function(r,n,W,H){var c=this.cols(n),R=Math.ceil(n/c);return [(r%c+.5)*W/c,34+(Math.floor(r/c)+.5)*(H-40)/R,W/c,(H-40)/R];},
+ dir:[[0,-1],[.87,.5],[-.87,.5]],col:["#ec4a94","#12a7d4","#f3b400"],
+ draw:function(g,W,H,n,on){var me=this;
+  ["漢字 ↑","計算 ↘","音読 ↙"].forEach(function(s,i){txt(g,s,W/2+(i-1)*92,20,15,["#b81e66","#0a7396","#8a6400"][i]);});
+  for(var r=0;r<n;r++){if(!on(r))continue;var p=this.cell(r,n,W,H),q=most(r),px=Math.min(40,p[2]/5.2);g.globalCompositeOperation="multiply";g.globalAlpha=.26+.74*Math.min(1,q);
+   for(var c=0;c<3;c++){var k=z[r*3+c]*px*.17;txt(g,NAMES[r],p[0]+me.dir[c][0]*k,p[1]+me.dir[c][1]*k,px,me.col[c]);}
+   g.globalAlpha=1;g.globalCompositeOperation="source-over";}},
+ hit:function(x,y,n,W,H){for(var r=0;r<n;r++){var p=this.cell(r,n,W,H);if(Math.abs(x-p[0])<p[2]/2&&Math.abs(y-p[1])<p[3]/2){var dx=x-p[0],dy=y-p[1];return r*3+(dy<-p[3]*.1?0:dx>0?1:2);}}return -1;}},
+
+{id:"stripe",t:"B　縞に溶ける",d:"面は1枚の縞。まだのマスだけ縞の向きが傾く。傾き＝日数。合うと、マスの境目ごと無くなる",bg:"#e9e7e1",
+ blocks:function(n){return n>12?3:2;},h:function(n){return n>12?600:400;},
+ cell:function(i,n,W,H){var B=this.blocks(n),per=Math.ceil(n/B),r=Math.floor(i/3),b=Math.floor(r/per),bw=W/B,nm=Math.min(100,bw*.32),rh=(H-50)/per,cw=(bw-nm-22)/3;return [b*bw+nm+8+(i%3)*cw,40+(r%per)*rh,cw,rh];},
+ col:[[200,42,74],[24,104,190],[52,128,60]],
+ lines:function(g,x,y,w,h,a,col,lw){var L=(w+h)*.8,cx=x+w/2,cy=y+h/2,sp=8,A=-Math.PI/4+a,nx=-Math.sin(A),ny=Math.cos(A),n0=-Math.sin(-Math.PI/4),n1=Math.cos(-Math.PI/4),ph=((cx*n0+cy*n1)%sp+sp)%sp;
+  g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(var d=-L-L%sp-ph;d<L;d+=sp){var px=cx+nx*d,py=cy+ny*d;g.moveTo(px-ny*L,py+nx*L);g.lineTo(px+ny*L,py-nx*L);}g.stroke();},
+ draw:function(g,W,H,n,on){var B=this.blocks(n),per=Math.ceil(n/B);
+  for(var b=0;b<B;b++){var a=this.cell(b*per*3,n,W,H);g.save();g.beginPath();g.roundRect(a[0],a[1],a[2]*3,a[3]*Math.min(per,n-b*per),10);g.clip();
+   for(var i=b*per*3;i<Math.min(n,(b+1)*per)*3;i++){if(!on(i/3|0))continue;var p=this.cell(i,n,W,H),v=z[i],q=Math.min(1,Math.abs(v));g.save();g.beginPath();g.rect(p[0],p[1],p[2]+.5,p[3]+.5);g.clip();this.lines(g,p[0],p[1],p[2],p[3],v*Math.PI/6,mix([207,203,194],this.col[i%3],q),1.6+q*2.2);g.restore();}
+   g.restore();ITEMS.forEach(function(s,c){txt(g,s,a[0]+a[2]*(c+.5),22,15,"#3b4252");});}
+  for(var r=0;r<n;r++){if(!on(r))continue;var p=this.cell(r*3,n,W,H);txt(g,NAMES[r],p[0]-10,p[1]+p[3]/2,Math.min(19,W/B*.06),mix([178,174,166],[27,34,51],most(r)),"right");}},
+ hit:function(x,y,n,W,H){for(var i=0;i<n*3;i++){var p=this.cell(i,n,W,H);if(x>=p[0]&&x<p[0]+p[2]&&y>=p[1]&&y<p[1]+p[3])return i;}return -1;}},
+
+{id:"string",t:"C　一本の弦",d:"1人が1本の線。まだの所がふるえる。波の細かさ＝日数。終わると、まっすぐな線だけになる",bg:"#f2ece1",
+ blocks:function(n){return n>12?2:1;},h:function(n){return n>12?620:440;},
+ cell:function(i,n,W,H){var B=this.blocks(n),per=Math.ceil(n/B),r=Math.floor(i/3),b=Math.floor(r/per),bw=W/B,rh=(H-44)/per,cw=(bw-128)/3;return [b*bw+104+(i%3)*cw,36+(r%per)*rh,cw,rh];},
+ col:[[196,48,60],[20,96,180],[40,124,70]],
+ draw:function(g,W,H,n,on){var B=this.blocks(n),per=Math.ceil(n/B);g.lineCap="round";g.lineJoin="round";
+  for(var b=0;b<B;b++)for(var c=0;c<3;c++){var a=this.cell(b*per*3+c,n,W,H);txt(g,ITEMS[c],a[0]+a[2]/2,20,15,"#3b4252");}
+  for(var i=0;i<n*3;i++){if(!on(i/3|0))continue;var p=this.cell(i,n,W,H),v=z[i],q=Math.min(1,Math.abs(v)),y=p[1]+p[3]/2,amp=Math.min(11,p[3]*.36)*q*(v<0?-1:1),k=Math.max(1,v);g.beginPath();
+   for(var s=0;s<=60;s++){var t=s/60,e=Math.pow(Math.sin(Math.PI*t),.7),yy=y-amp*e*Math.sin(T*(k+1)*(t-.5));s?g.lineTo(p[0]+t*p[2],yy):g.moveTo(p[0],yy);}
+   g.strokeStyle=mix([214,205,189],this.col[i%3],q);g.lineWidth=1.2+q*2;g.stroke();}
+  for(var r=0;r<n;r++){if(!on(r))continue;var u=this.cell(r*3,n,W,H);txt(g,NAMES[r],u[0]-12,u[1]+u[3]/2,18,mix([190,181,166],[27,34,51],most(r)),"right");}},
+ hit:function(x,y,n,W,H){return V[1].hit.call(this,x,y,n,W,H);}},
+
+{id:"ring",t:"D　柄合わせ",d:"学級全体が1枚の絵。1人は3つの輪で、外から漢字・計算・音読。回り具合＝日数。合うと絵がつながり、輪が消える",bg:"#13203a",
+ cols:function(n){return n>12?6:4;},h:function(n){return n>12?1040:470;},
+ cell:function(r,n,W,H){var c=this.cols(n),R=Math.ceil(n/c),w=W/c,h=H/R;return [(r%c+.5)*w,(Math.floor(r/c)+.5)*h,Math.min(w,h)*.47];},
+ art:function(g,W,H,col,lw){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(var x=-H;x<W+H;x+=13){for(var s=0;s<=40;s++){var y=s/40*H,X=x+y*.55+26*Math.sin(y/70+x/190);s?g.lineTo(X,y):g.moveTo(X,y);}}g.stroke();},
+ col:[[255,128,170],[104,205,255],[255,214,92]],
+ draw:function(g,W,H,n,on){var R=[1,.76,.52,.0];
+  if(W<1||H<1)return;if(!this.pic||this.pw!==W||this.ph!==H){this.pw=W;this.ph=H;var me=this;this.pic=["#40527a"].concat(this.col.map(function(c){return mix(c,c,0);})).map(function(c,i){var k=document.createElement("canvas"),q=2;k.width=W*q;k.height=H*q;var x=k.getContext("2d");x.scale(q,q);me.art(x,W,H,c,i?3:1.4);return k;});}
+  g.drawImage(this.pic[0],0,0,W,H);
+  for(var r=0;r<n;r++){if(!on(r))continue;var p=this.cell(r,n,W,H);
+   for(var c=0;c<3;c++){var v=z[r*3+c],q=Math.min(1,Math.abs(v));if(q<.004)continue;var o=p[2]*R[c],inn=p[2]*(R[c+1]||.28);g.save();g.beginPath();g.arc(p[0],p[1],o,0,T);g.arc(p[0],p[1],inn,0,T,true);g.clip();g.fillStyle=this.bg;g.globalAlpha=1;g.fillRect(p[0]-o,p[1]-o,2*o,2*o);
+    g.translate(p[0],p[1]);g.rotate(v*T/9);g.translate(-p[0],-p[1]);piece(g,this.pic[0],p,o);g.globalAlpha=q;piece(g,this.pic[c+1],p,o);g.restore();}
+   var m=Math.min(1,most(r)),px=Math.min(17,p[2]*.3),nm=NAMES[r];g.font="700 "+px+"px "+FONT;var w=g.measureText(nm).width+12;g.fillStyle="rgba(19,32,58,"+(.55+.4*m)+")";g.beginPath();g.roundRect(p[0]-w/2,p[1]-px*.75,w,px*1.5,px*.75);g.fill();txt(g,nm,p[0],p[1],px,mix([116,134,172],[255,255,255],m));}},
+ hit:function(x,y,n,W,H){for(var r=0;r<n;r++){var p=this.cell(r,n,W,H),d=Math.hypot(x-p[0],y-p[1])/p[2];if(d<=1.04)return r*3+(d>.76?0:d>.52?1:2);}return -1;}},
+
+{id:"ripple",t:"E　水面",d:"残りのある子のまわりに波紋が立つ。輪の数＝残りの日数の合計。隣も残っていると輪がつながる。終わると、しずかな水面になる",bg:"#dfe9ea",
+ cols:function(n){return n>12?6:4;},h:function(n){return n>12?640:440;},
+ cell:function(r,n,W,H){var c=this.cols(n),R=Math.ceil(n/c);return [(r%c+.5)*W/c,(Math.floor(r/c)+.5)*H/R,W/c,H/R];},
+ draw:function(g,W,H,n,on){var st=5,nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,f=new Float32Array(nx*ny),me=this;
+  /* 1人ずつの円すいを、なめらかな最大値で合わせる。輪の間隔は同じなので数えられ、近い子の輪だけがつながる */
+  for(var r=0;r<n;r++){var s=z[r*3]+z[r*3+1]+z[r*3+2];if(Math.abs(s)<.01)continue;s=Math.min(6,s);if(!on(r))continue;var p=me.cell(r,n,W,H),d0=Math.min(p[2],p[3])*.27,kk=Math.min(p[2],p[3])*.085,rr=d0+(s+1.5)*kk;
+   for(var j=Math.max(0,Math.floor((p[1]-rr)/st));j<Math.min(ny,(p[1]+rr)/st);j++)for(var i=Math.max(0,Math.floor((p[0]-rr)/st));i<Math.min(nx,(p[0]+rr)/st);i++){var q=s-Math.max(0,Math.hypot(i*st-p[0],j*st-p[1])-d0)/kk;f[j*nx+i]+=Math.exp(3*Math.min(q,7));}}
+  for(i=0;i<f.length;i++)f[i]=f[i]?Math.log(f[i])/3:-3;
+  for(var l=0;l<6;l++){var L=l+.45;g.beginPath();
+   var R0=this.reg||[0,0,W,H];for(j=Math.max(0,Math.floor(R0[1]/st));j<Math.min(ny-1,(R0[1]+R0[3])/st);j++)for(i=Math.max(0,Math.floor(R0[0]/st));i<Math.min(nx-1,(R0[0]+R0[2])/st);i++){var a=f[j*nx+i],b=f[j*nx+i+1],c=f[(j+1)*nx+i+1],d=f[(j+1)*nx+i],k=(a>L?8:0)|(b>L?4:0)|(c>L?2:0)|(d>L?1:0);if(k===0||k===15)continue;
+    var X=i*st,Y=j*st,tp=[X+st*(L-a)/(b-a),Y],rt=[X+st,Y+st*(L-b)/(c-b)],bt=[X+st*(L-d)/(c-d),Y+st],lf=[X,Y+st*(L-a)/(d-a)];
+    var sgm={1:[lf,bt],2:[bt,rt],3:[lf,rt],4:[tp,rt],5:[lf,tp,bt,rt],6:[tp,bt],7:[lf,tp],8:[lf,tp],9:[tp,bt],10:[lf,bt,tp,rt],11:[tp,rt],12:[lf,rt],13:[bt,rt],14:[lf,bt]}[k];
+    for(var e=0;e<sgm.length;e+=2){g.moveTo(sgm[e][0],sgm[e][1]);g.lineTo(sgm[e+1][0],sgm[e+1][1]);}}
+   g.strokeStyle=mix([118,160,172],[8,78,110],l/4);g.lineWidth=1.4+l*.35;g.stroke();}
+  for(r=0;r<n;r++){if(!on(r))continue;var u=me.cell(r,n,W,H),m=most(r);g.lineJoin="round";g.font="700 18px "+FONT;g.textAlign="center";g.textBaseline="middle";g.strokeStyle=me.bg;g.lineWidth=5*Math.min(1,m);if(m>.02)g.strokeText(NAMES[r],u[0],u[1]);txt(g,NAMES[r],u[0],u[1],18,mix([176,193,196],[16,40,56],m));}},
+ hit:function(x,y,n,W,H){for(var r=0;r<n;r++){var p=this.cell(r,n,W,H);if(Math.abs(x-p[0])<p[2]/2&&Math.abs(y-p[1])<p[3]/2){for(var c=0;c<3;c++)if(to[r*3+c])return r*3+c;return r*3;}}return -1;}}];
+
+function piece(g,pic,p,o){var a=p[0]-o*1.05,b=p[1]-o*1.05,w=o*2.1;g.drawImage(pic,a*2,b*2,w*2,w*2,a,b,w,w);}
+function size(o){if(!o.c.isConnected)return;var W=Math.max(280,o.c.clientWidth),H=o.v.h(o.n)*(o.n>12?1:Math.max(.8,W/640));if(o.v.id==="ring"&&o.n>12)H=Math.max(300,W/6*5);var k=Math.min(2,window.devicePixelRatio||1);o.W=W;o.H=H;o.c.style.height=H+"px";o.c.width=W*k;o.c.height=H*k;o.g.setTransform(k,0,0,k,0,0);}
+/* 1人分の範囲。水面だけは輪が隣へかかるので広めに取る */
+function region(o,r){var v=o.v,p,W=o.W,H=o.H;
+ if(v.id==="stripe"||v.id==="string"){p=v.cell(r*3,o.n,W,H);var bw=W/v.blocks(o.n),b=Math.floor(p[0]/bw);return [b*bw,p[1],bw,p[3]];}
+ var c=v.cols(o.n),R=Math.ceil(o.n/c),w=W/c,h=H/R;
+ if(v.id==="plate"){p=v.cell(r,o.n,W,H);return [p[0]-p[2]/2,p[1]-p[3]/2,p[2],p[3]];}
+ p=[(r%c)*w,Math.floor(r/c)*h,w,h];return v.id==="ripple"?[p[0]-w*.5,p[1]-h*.5,w*2,h*2]:p;}
+function paint(o,ch){var g=o.g,part=ch&&ch.length&&ch.length<7;
+ (part?ch:[-1]).forEach(function(r){if(r>=o.n)return;var q=r<0?null:region(o,r);g.save();if(q){g.beginPath();g.rect(q[0],q[1],q[2],q[3]);g.clip();}
+  g.fillStyle=o.v.bg;g.fillRect(0,0,o.W,o.H);o.v.reg=q;
+  o.v.draw(g,o.W,o.H,o.n,function(k){if(!q)return true;if(o.v.id!=="ripple")return k===r;var u=region(o,k);return u[0]<q[0]+q[2]&&u[0]+u[2]>q[0]&&u[1]<q[1]+q[3]&&u[1]+u[3]>q[1];});g.restore();});}
+function step(t){var dt=Math.min(.034,last?(t-last)/1000:.016),live=false,ch=[];last=t;
+ for(var i=0;i<N*3;i++){if(z[i]===to[i]&&!vel[i])continue;var kid=i/3|0;if(ch.indexOf(kid)<0)ch.push(kid);for(var s=0;s<4;s++){vel[i]+=(230*(to[i]-z[i])-21*vel[i])*dt/4;z[i]+=vel[i]*dt/4;}if(Math.abs(to[i]-z[i])<.004&&Math.abs(vel[i])<.03){z[i]=to[i];vel[i]=0;}else live=true;}
+ if(ch.length)views.forEach(function(o){paint(o,ch);});raf=live?requestAnimationFrame(step):0;}
+function go(){if(calm){for(var i=0;i<N*3;i++){z[i]=to[i];vel[i]=0;}views.forEach(function(o){paint(o);});return;}if(!raf){last=0;raf=requestAnimationFrame(step);}}
+var OPT=[["v","見る案",[["all","5つを並べる"],["plate","A"],["stripe","B"],["string","C"],["ring","D"],["ripple","E"]]],["at","進み具合",[["none","始め"],["mid","途中"],["few","あと少し"],["done","全部済み"]]]];
+function bar(){document.getElementById("bar").innerHTML=OPT.map(function(o){return '<div class="seg" role="group" aria-label="'+o[1]+'">'+o[2].map(function(x){return '<button data-k="'+o[0]+'" data-v="'+x[0]+'" aria-pressed="'+(S[o[0]]===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>';}).join("");}
+function build(){var all=S.v==="all",box=document.getElementById("all"),list=V.filter(function(v){return all||v.id===S.v;});box.className=all?"":"one";
+ box.innerHTML=list.map(function(v){return '<section><h2>'+v.t+'</h2><p>'+v.d+'</p><canvas id="c-'+v.id+'" role="img" aria-label="'+v.t+' の見本"></canvas></section>';}).join("");
+ views=list.map(function(v){var c=document.getElementById("c-"+v.id),o={v:v,c:c,g:c.getContext("2d"),n:all?12:30};size(o);paint(o);
+  c.addEventListener("click",function(e){var b=c.getBoundingClientRect(),i=v.hit(e.clientX-b.left,e.clientY-b.top,o.n,o.W,o.H);if(i<0)return;to[i]=to[i]?0:lv(i);S.at="";bar();go();});return o;});}
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.dataset.k;S[k]=b.dataset.v;bar();document.querySelector('[data-k="'+k+'"][data-v="'+S[k]+'"]').focus({preventScroll:true});
+ if(k==="v")build();else{for(var i=0;i<N*3;i++)to[i]=goal(i,S.at);go();}});
+addEventListener("resize",function(){views.forEach(function(o){size(o);paint(o);});});
+bar();build();
+})();
+</script></body></html>
