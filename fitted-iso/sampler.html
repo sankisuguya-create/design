@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ja"><head><!-- 描画部品の正本は homework-scan の src/js/iso.js・src/css/iso.css。これは見本用の写し（沈みきった時の線の試しを足してある） -->
+<!DOCTYPE html><html lang="ja"><head><!-- 描画部品の正本は homework-scan の src/js/iso.js・src/css/iso.css。これは見本用の写し（見本用に大きさの上限だけ足してある） -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ぴったりアイソメトリックの見本</title><style>
 *{box-sizing:border-box}body{margin:0;background:#fff;color:#16213d;font:16px/1.6 system-ui,"Hiragino Sans","BIZ UDPGothic","Yu Gothic UI",sans-serif}
 main{max-width:1240px;margin:0 auto;padding:16px 16px 40px}h1{font-size:24px;margin:0}h2{font-size:20px;margin:32px 0 4px}h3{font-size:18px;margin:0}p{margin:0 0 12px}
@@ -35,10 +35,13 @@ td{border:1px solid #8f887a;background:#fdfcf9;padding:0}td button{display:block
 .iso-pit{fill:var(--pit)}
 .iso-base{fill:none;stroke:var(--sl);stroke-width:1.2;opacity:var(--u)}
 .iso-edge{fill:none;stroke:var(--e)}
-.iso-key>.iso-edge{opacity:calc((1 - var(--u))*var(--left))}
+.iso-key>.iso-edge{opacity:calc((1 - var(--u))*var(--left)*(1 + .7*var(--qb)))}
 .iso-key[data-st="-1"]>.iso-edge{opacity:1}
-.iso-strip>.iso-edge{opacity:calc((1 - var(--u))*(.5 - .3*var(--qb))*var(--keep))}
+.iso-strip>.iso-edge{opacity:calc((1 - var(--u))*(.5 - .16*var(--qb))*var(--keep))}
 .iso-board>.iso-edge{opacity:calc((1 - var(--u))*.5*var(--keep))}
+/* 台まで沈みきったら、輪郭は奥から消え、手前の線だけが残る */
+.iso-out .iso-edge{stroke:var(--fade)}
+.iso-far,.iso-near{stop-color:var(--e)}
 .iso-key:focus-visible>.iso-edge{stroke:var(--tx);stroke-width:4;opacity:1}
 .iso-drop{opacity:max(0,var(--z))}
 .iso-lit,.iso-shd{fill:none;stroke-linejoin:round}
@@ -54,13 +57,16 @@ td{border:1px solid #8f887a;background:#fdfcf9;padding:0}td button{display:block
 .iso-t{stroke:var(--ng)}
 .iso .iso-svg text{fill:var(--tx);stroke:var(--gy);stroke-width:.22;fill-opacity:calc(1 - var(--qb));stroke-opacity:var(--qb);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .iso .iso-key[data-st="-1"] .iso-x{fill:var(--ng)}
-.iso-key[data-st="0"] .iso-mk{opacity:var(--left)}
-.iso-key[data-st="0"] .iso-x{opacity:min(1,var(--left)*1.5)}
+.iso-key .iso-thin{stroke:var(--gy);stroke-width:.3;opacity:0}
+.iso-key[data-st="0"] .iso-mk{opacity:calc(var(--left)*(1 - var(--qb)))}
+.iso-key[data-st="0"] .iso-thin{opacity:calc(.62*var(--qb))}
+.iso-key[data-st="0"] .iso-x{opacity:min(1,var(--left)*1.5*(1 - var(--qb)) + .4*var(--qb))}
 .iso-strip>g>.iso-mv>text{opacity:calc(1 - var(--qs)*(1 - (.48 - .02*var(--qb))*var(--keep)))}
 .iso-board>g>.iso-mv>text{opacity:calc(1 - var(--qb)*(1 - .46*var(--keep)))}
 /* 確かめたい時は、指す・選ぶとその人だけ元の濃さに戻る */
 .iso-strip:is(:hover,:has(:focus-visible))>g>.iso-mv>text{opacity:1}
-.iso-strip:is(:hover,:has(:focus-visible)) .iso-key[data-st="0"] .iso-mk{opacity:.8}
+.iso-strip:is(:hover,:has(:focus-visible)){--qb:0}
+.iso-strip:is(:hover,:has(:focus-visible)) .iso-key[data-st="0"] .iso-mk:not(.iso-thin){opacity:.8}
 
 /* 縦に送る形。見出しは上に残り、台はその下を滑る */
 .iso-slide{position:relative;overflow:clip;margin:0 auto}
@@ -71,6 +77,7 @@ td{border:1px solid #8f887a;background:#fdfcf9;padding:0}td button{display:block
 .iso-cover{fill:var(--g)}
 .iso-plate{fill:var(--bc);stroke:var(--e);stroke-opacity:.5}
 .iso-stick text{transition:opacity .2s}.iso-stick .iso-done{opacity:.48}
+.iso-all{--qb:1}.iso-all .iso-plate{fill:var(--g);stroke-opacity:.3}
 
 /* 着せ替え。g＝地、b＝台、r＝板、その下がキーの色（面・側面・線） */
 .iso[data-look="clay"]{--g:#e6e3dc;--tx:#1f2328;--ok:#0033a0;--ng:#9a4a00;--e:#8f887a;--pit:#958c7c;--gy:#6a6a6a;--hs:#fff;--ho:.2;--hx:-4px;--hy:-3px;--so:.1;
@@ -86,27 +93,13 @@ td{border:1px solid #8f887a;background:#fdfcf9;padding:0}td button{display:block
 .iso[data-look="neon"] [data-c="blue"]{--c:#0fa0d0;--d:#063e55;--l:#9beeff}
 .iso[data-look="neon"] [data-c="green"]{--c:#22a862;--d:#0b4526;--l:#a4f5c6}
 .iso[data-look="neon"] [data-c="yellow"]{--c:#dcb414;--d:#574605;--l:#fff09a}
-
-/* ── 今回ためす所 ── */
-.iso-thin{stroke-width:.3!important;stroke:var(--gy)!important;opacity:0}
-.iso .iso-key[data-st="0"] .iso-o:not(.iso-thin){opacity:calc(var(--left)*(1 - var(--qb)))}
-.iso .iso-key[data-st="0"] .iso-thin{opacity:calc(.62*var(--qb))}
-.iso .iso-key[data-st="0"] .iso-x{opacity:calc(var(--left)*1.5*(1 - var(--qb)) + .62*var(--qb))}
-.iso-f0{stop-color:var(--e);stop-opacity:0}.iso-f1{stop-color:var(--e);stop-opacity:1}
-.iso[data-cut="fade"] .iso-z:not([data-st="-1"])>.iso-edge{stroke:var(--fade)}
-.iso[data-cut="corner"] .iso-z:not([data-st="-1"])>.iso-edge{stroke-dasharray:var(--cor);stroke-dashoffset:var(--cof);stroke-linecap:round}
-.iso[data-cut="some"] .iso-z:not([data-st="-1"])>.iso-edge{stroke-dasharray:calc(var(--len)*.34) calc(var(--len)*.13) calc(var(--len)*.17) calc(var(--len)*.36);stroke-dashoffset:calc(var(--len)*var(--sd));stroke-linecap:round}
-.iso[data-cut]:not([data-cut="none"]){--more:1.7}
-.iso-key>.iso-edge{opacity:calc((1 - var(--u))*var(--left)*var(--more,1))}
-.iso-strip>.iso-edge{opacity:calc((1 - var(--u))*(.5 - .3*var(--qb))*var(--more,1))}
-.iso .iso-key:focus-visible>.iso-edge{stroke:var(--tx)!important;stroke-dasharray:none!important;opacity:1}
 </style></head><body><main>
 <div class="top"><h1>ぴったりアイソメトリックの見本</h1><div class="seg" id="looks" role="group" aria-label="色"></div></div>
 <h2>1. 同じ枠のまま、高さで1つ多く伝える</h2><p>3つとも枠の大きさは同じ。高さの意味だけが違う。1つの画面で使う意味は、このうち1つだけにする。</p><div id="uses"></div>
 <h2>2. そろうほど静かになる</h2><p>左右は同じ提出の様子。左は済むほど印が増える。右は、1人分がそろうごとに沈み、全部そろうと地に溶ける。マスは押せる。</p>
 <div><span class="seg" id="steps" role="group" aria-label="出した数"></span><span class="cnt" id="left" aria-live="polite"></span></div>
 <div class="two"><section><h3>○を付ける表</h3><div id="flat"></div></section><section><h3>ぴったりアイソメトリック</h3><div id="iso"></div></section></div>
-<h2>3. 沈みきった後の線</h2><p><a href="sunken-lines.html">輪郭の途切れ方を4つ並べて比べる</a></p>
+<h2>3. 沈みきった後の線</h2><p><a href="sunken-lines.html">輪郭の途切れ方を4つ並べて比べる</a>（採用はB「奥から消える」。全部が沈みきった時だけ）</p>
 </main><script>
 /* 立体の名簿（ぴったりの設計）を描いて動かす部品。見た目は css/iso.css。
    ほかの js を使わず、何の表かも知らない。別のアプリへは、この2つのファイルを写せば使える。
@@ -140,6 +133,8 @@ var Iso = (function(){
     var flat = o.z === 0;
     o.els.forEach(function(e){ e.style.setProperty("--z", o.z.toFixed(3)); if(flat !== o.flat) e.classList.toggle("iso-flat", flat); });
     o.flat = flat;
+    /* 台が沈むにつれて、奥の線だけを消していく（台の中の線は、みな同じ薄れ方を使う） */
+    if(o.fade){ var a = Math.min(1, Math.abs(o.z)); o.fade.setAttribute("stop-opacity", a.toFixed(3)); o.els[0].classList.toggle("iso-out", a < 1); }
   }
   function go(o, to, k){
     o.to = to; o.k = k;
@@ -190,21 +185,13 @@ var Iso = (function(){
         return o;
       }
       var T = V.turn;
-      var gaps = function(all){
-        var L = [0], n = all.length;
-        for(var i = 1; i <= n; i++){ var p = all[i - 1], q = all[i % n]; L.push(L[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
-        var s = L[n], m = Math.min(26, s * .055), mid = [(L[45] - s + L[8]) / 2, (L[9] + L[17]) / 2, (L[18] + L[35]) / 2, (L[36] + L[44]) / 2];
-        var a = mid.map(function(x){ return x - m; }), d = [];
-        for(i = 0; i < 4; i++) d.push(2 * m, (i < 3 ? a[i + 1] : a[0] + s) - a[i] - 2 * m);
-        return ' data-l="' + s.toFixed(1) + '" style="--cor:' + d.map(function(x){ return Math.max(0, x).toFixed(1) + "px"; }).join(" ") + ';--cof:' + (-a[0]).toFixed(1) + 'px;--len:' + s.toFixed(1) + 'px"';
-      };
       var front = arc(w - r, r, -T, 0).concat(arc(w - r, d - r, 0, 90), arc(r, d - r, 90, 180 - T));
       var all = front.concat(arc(r, d - r, 180 - T, 180), arc(r, r, 180, 270), arc(w - r, r, 270, 360 - T));
       var a = front[0], z = front[front.length - 1], mid = (V.p(w, d)[0] - z[0]) / (a[0] - z[0]), g = Math.min(.12, 20 / (a[0] - z[0]));
       defs += '<clipPath id="c' + id + '"><path d="M' + pts([[z[0] - .6, -300], [a[0] + .6, -300], a].concat(front, [[z[0] - .6, z[1]]])) + 'Z"/></clipPath>'
         + '<clipPath id="t' + id + '"><path d="M' + pts(all) + 'Z"/></clipPath>'
         + '<linearGradient id="g' + id + '"><stop offset="' + (mid - g) + '" stop-opacity="0"/><stop offset="' + (mid + g) + '" stop-opacity=".1"/></linearGradient>';
-      return made[id] = {id:id, gaps:gaps(all), top:"M" + pts(all) + "Z", base:"M" + pts(front),
+      return made[id] = {id:id, top:"M" + pts(all) + "Z", base:"M" + pts(front),
         side:"M" + pts([z, a]) + "L" + pts(front.map(function(p){ return [p[0], p[1] + 60]; })) + "Z"};
     }
     function at(o){ var p = V.p(o.x, o.y); return ' transform="translate(' + p[0].toFixed(1) + " " + p[1].toFixed(1) + ')"'; }
@@ -214,7 +201,7 @@ var Iso = (function(){
     function slab(s, o, ref, cls, face, more){
       return '<g class="iso-z ' + cls + '" data-o="' + ref + '"' + (more || "") + at(o) + '><path class="iso-pit" d="' + s.top + '"/><g clip-path="url(#c' + s.id + ')"><g class="iso-mv">'
         + '<path class="iso-side" d="' + s.side + '"/><path class="iso-shade" d="' + s.side + '" fill="url(#g' + s.id + ')"/><path class="iso-top" d="' + s.top + '"/>' + face
-        + '</g></g><path class="iso-base" d="' + s.base + '"/><path class="iso-edge" d="' + s.top + '"' + s.gaps.replace('style="', 'style="--sd:' + ((String(ref).split("_").reduce(function(t, x){ return t * 31 + Number(x) * 17 + 7; }, 3) % 97) / 97).toFixed(2) + ";") + '/></g>';
+        + '</g></g><path class="iso-base" d="' + s.base + '"/><path class="iso-edge" d="' + s.top + '"/></g>';
     }
     /* 影は、載っている面の外へはみ出さない */
     function within(s, h){ return '<g clip-path="url(#t' + s.id + ')">' + h + '</g>'; }
@@ -222,7 +209,8 @@ var Iso = (function(){
       return (list || []).map(function(t){ return '<text transform="' + V.m + '" x="' + t.x + '" y="' + t.y + '" font-size="' + t.z + '">' + safe(t.t) + '</text>'; }).join("");
     }
     var kS = shape(KEY, KEY, 11), c = KEY / 2;
-    var marks = '<g transform="' + V.m + '"><circle class="iso-mk iso-o" cx="' + c + '" cy="' + c + '" r="14"/><g class="iso-mk iso-o iso-thin"><circle cx="' + c + '" cy="' + c + '" r="16.2"/><circle cx="' + c + '" cy="' + c + '" r="11.8"/></g><path class="iso-mk iso-t" d="M' + c + " " + (c - 15) + "L" + (c + 11.5) + " " + (c + 5) + "H" + (c - 11.5) + 'Z"/>'
+    function ring(r){ return "M" + (c - r) + " " + c + "a" + r + " " + r + " 0 1 0 " + 2 * r + " 0a" + r + " " + r + " 0 1 0 " + (-2 * r) + " 0Z"; }
+    var marks = '<g transform="' + V.m + '"><circle class="iso-mk iso-o" cx="' + c + '" cy="' + c + '" r="14"/><path class="iso-mk iso-o iso-thin" d="' + ring(16.2) + ring(11.8) + '"/><path class="iso-mk iso-t" d="M' + c + " " + (c - 15) + "L" + (c + 11.5) + " " + (c + 5) + "H" + (c - 11.5) + 'Z"/>'
       + '<text class="iso-mk iso-x" x="' + c + '" y="' + c + '" font-size="25"></text></g>';
     function stripHtml(st, ref, bS){
       var s = shape(st.w, st.d, 12);
@@ -232,12 +220,13 @@ var Iso = (function(){
     }
     var html = P.boards.map(function(b, i){
       var s = shape(b.w, b.d, 22);
-      return drop(s, b, i) + slab(s, b, i, "iso-board", texts(b.texts) + b.strips.map(function(st, j){ return stripHtml(st, i + "_" + j, s); }).join(""));
+      defs += '<linearGradient id="' + pre + 'f' + i + '" x1=".15" y1="0" x2=".6" y2="1"><stop class="iso-far" data-f="' + i + '" offset=".3"/><stop class="iso-near" offset=".85"/></linearGradient>';
+      return drop(s, b, i) + slab(s, b, i, "iso-board", texts(b.texts) + b.strips.map(function(st, j){ return stripHtml(st, i + "_" + j, s); }).join(""), ' style="--fade:url(#' + pre + "f" + i + ')"');
     }).join("");
 
     var B = bounds(V, P.boards);
-    box.className = "iso"; box.setAttribute("data-look", opt.look); box.setAttribute("data-cut", opt.cut); box.style.setProperty("--fade", "url(#" + pre + "fade)");
-    html = '<svg class="iso-svg" style="--kh:' + V.kh + '" viewBox="' + [B.x, B.y, B.w, B.h].join(" ") + '"><defs><linearGradient id="' + pre + 'fade" x1=".15" y1="0" x2=".6" y2="1"><stop class="iso-f0" offset=".3"/><stop class="iso-f1" offset=".85"/></linearGradient>' + defs + '</defs>' + html + '</svg>';
+    box.className = "iso"; box.setAttribute("data-look", opt.look);
+    html = '<svg class="iso-svg" style="--kh:' + V.kh + '" viewBox="' + [B.x, B.y, B.w, B.h].join(" ") + '"><defs>' + defs + '</defs>' + html + '</svg>';
     box.innerHTML = P.head ? '<div class="iso-slide"><div class="iso-stick">' + headHtml(P.head, P.boards[0].w) + '</div>' + html + '</div>' : html;
     var svg = box.querySelector(".iso-svg:not(.iso-top-svg)"), refO = {}, refD = {};
     /* 大きさ：入るだけ大きく。ただしキーが44pxより小さくなるなら、縮めずに横へ送る */
@@ -302,6 +291,7 @@ var Iso = (function(){
         return follow(i + "_" + j, s.keys.map(function(k, n){ return keyOf(k, i + "_" + j + "_" + n); }));
       }));
     });
+    boards.forEach(function(b, i){ b.fade = svg.querySelector('[data-f="' + i + '"]'); });
     P.boards.forEach(function(b, i){ b.strips.forEach(function(s, j){ boards[i].kids[j].group = s.group; }); });
     /* 同じ group の板は、全部の中身を合わせて見る */
     function stripDone(s){
@@ -316,7 +306,7 @@ var Iso = (function(){
         else go(o, st, UP);
       }, st === 0 ? wait : 0);
     }
-    function heads(){ if(P.head) boards[0].kids.forEach(function(s){ Array.from(box.querySelectorAll(".iso-stick text")).forEach(function(t){
+    function heads(){ if(P.head) box.querySelector(".iso-stick").classList.toggle("iso-all", done(boards[0].kids) === 0); if(P.head) boards[0].kids.forEach(function(s){ Array.from(box.querySelectorAll(".iso-stick text")).forEach(function(t){
       if(t.getAttribute("data-g") === String(s.group)) t.classList.toggle("iso-done", s.st === 0); }); }); }
     function tidy(){ boards.forEach(function(b){ b.kids.forEach(function(s){ settle(s, 230, stripDone(s)); }); settle(b, 600, done(b.kids)); }); heads(); }
     boards.forEach(function(b){
